@@ -10,12 +10,16 @@ Writes  ../experimental_data_processed/stern_volmer_fits.csv
 
     uv run data/experimental_data_scripts/stern_volmer_fits.py
 
-I0/I against [Q] per pair.
+I0/I against [Q] per pair, wells with every read at the detector rail left out.
 
-Points: all if the all-points fit has a negative slope or r2 > 0.995; otherwise the first
-n points (n >= 3) with the best score sqrt(n) / (1 + MAE)^4, at most one Theil-Sen
-outlier dropped per range, [Q] = 0 always kept. Final fit: OLS or Theil-Sen (lower MAE),
-free intercept.
+Points: all if the all-points OLS fit has a negative slope or r2 > 0.995, or if there are
+fewer than 3 points. Otherwise the range of the first n points (n >= 3) with the highest
+score sqrt(n) / (1 + MAE)^4: n counts every point of the range, and the MAE is that of an
+OLS fit to the range without its point furthest from the Theil-Sen line through I0/I = 1
+at [Q] = 0 (ranges of 4 or more points). That point is also dropped from the chosen points
+if removing it lowers the MAE of the Theil-Sen line by more than 20 %, unless it is the
+[Q] = 0 point. Final fit: OLS with a free intercept on the chosen points (`fit_method`
+"linear").
 
 `quenches` = 1 if the fit clears any rung: K_SV > 50 at r2 > 0.75, > 20 at 0.80, > 10 at
 0.90, > 0 at 0.99. `rung` gives the rung.
@@ -125,43 +129,20 @@ def theil_sen(x, y):
     return float(med[1]), float(med[0])          # slope, intercept
 
 
-def linear_fit(x, y, method="linear", force_intercept=False):
-    """Returns slope, intercept, residuals, r2.
-
-    force_intercept: fit y - 1 (free intercept) and report the intercept as 1.0.
-    """
-    x = np.asarray(x, float)
-    y = np.asarray(y, float)
-    y_adj = y - 1.0 if force_intercept else y
-
-    if method == "theil-sen":
-        slope, intercept = theil_sen(x, y_adj)
-        pred = slope * x                       # residuals from the slope only, without intercept
-        full = slope * x + intercept
-        ss_res = float(((y_adj - full) ** 2).sum())
-        ss_tot = float(((y_adj - y_adj.mean()) ** 2).sum())
-        r2 = 1 - ss_res / ss_tot if ss_tot else float("nan")
-    else:
-        slope, intercept, pred, r2 = ols(x, y_adj)
-
-    if force_intercept:
-        pred = pred + 1.0
-        intercept = 1.0
-    return slope, intercept, y - pred, r2
-
-
 # --- the analysis -----------------------------------------------------------
 
 def exclude_outlier_theil_sen(x, y, min_datapoints, improvement_threshold):
-    """Arrays without the point of largest Theil-Sen residual, and its index if dropping
-    it lowers the MAE by at least improvement_threshold (else None)."""
+    """The points without the one furthest from the Theil-Sen line through y = 1 at x = 0,
+    and its index if dropping it lowers that line's MAE by more than improvement_threshold
+    (else None). Ranges of min_datapoints points or fewer are returned whole."""
     x = np.asarray(x, float)
     y = np.asarray(y, float)
     n = x.size
     if n <= min_datapoints:
         return x, y, None
 
-    *_, residuals, _ = linear_fit(x, y, method="theil-sen", force_intercept=True)
+    slope, _ = theil_sen(x, y - 1.0)     # slope of the Theil-Sen fit to I0/I - 1
+    residuals = y - (slope * x + 1.0)
     base = mae(residuals)
     worst = int(np.argmax(np.abs(residuals)))
     mask = np.ones(n, dtype=bool)
@@ -207,10 +188,10 @@ def analyse(conc, intensity):
         x, y = conc[:end], ratio[:end]
         x_used, y_used, outlier = exclude_outlier_theil_sen(
             x, y, MIN_POINTS_FOR_FIT, OUTLIER_IMPROVEMENT)
-        *_, residuals, _ = linear_fit(x_used, y_used, method="linear", force_intercept=True)
+        _, _, pred, _ = ols(x_used, y_used)
 
-        # full range length, residuals from the trimmed fit
-        score = score_fn(residuals, len(x))
+        # n = full range length; MAE of the OLS fit without the Theil-Sen outlier candidate
+        score = score_fn(y_used - pred, len(x))
         if score > best_score:
             best_score = score
             chosen = indices[:end]
@@ -219,20 +200,6 @@ def analyse(conc, intensity):
                 chosen = np.delete(chosen, outlier)
 
     return chosen, note, conc, ratio
-
-
-def finalise(chosen, conc, ratio):
-    """Refit the chosen points by OLS and Theil-Sen and keep the lower MAE."""
-    x, y = conc[chosen], ratio[chosen]
-    best = None
-    best_mae = 100.0
-    for method in ("linear", "theil-sen"):
-        slope, intercept, residuals, r2 = linear_fit(x, y, method=method, force_intercept=False)
-        err = mae(residuals)
-        if err < best_mae:
-            best_mae = err
-            best = (slope, intercept, r2, method)
-    return best
 
 
 def confidence(k_sv, r2, intercept, n_used, n_total, quenching):
@@ -270,7 +237,7 @@ def main():
     for pc_id, q_id in sorted(pairs):
         points = sorted(pairs[(pc_id, q_id)])
         chosen, note, conc, ratio = analyse([c for c, _ in points], [i for _, i in points])
-        slope, intercept, r2, method = finalise(chosen, conc, ratio)
+        slope, intercept, _, r2 = ols(conc[chosen], ratio[chosen])
 
         # all-points fit
         slope_all, _, _, r2_all = ols(conc, ratio)
@@ -288,7 +255,7 @@ def main():
             "r2_all_points": sig(r2_all),
             "quenches": int(bool(carried)),
             "rung": carried,
-            "fit_method": method,
+            "fit_method": "linear",
             "confidence": confidence(slope, r2, intercept, len(chosen), int(conc.size), quenching),
             "note": note,
         })
