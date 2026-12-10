@@ -1,0 +1,164 @@
+case,compound_id,label,name,smiles,in_training,nn_tanimoto,nn_training_smiles
+quenchers,Q1,Q1,6-methylquinoline,CC1=CC=C2C(C=CC=N2)=C1,no,0.536,c1ccc2cc3ncccc3cc2c1
+quenchers,Q2,Q2,styrene,C=CC1=CC=CC=C1,no,0.524,C=C/C=C/c1ccccc1
+quenchers,Q3,Q3,"1,3-dimethyl-2-nitrobenzene",CC1=C(C(=CC=C1)C)[N+](=O)[O-],no,0.625,Cc1ccc2c([N+](=O)[O-])c(C)ccc2c1[N+](=O)[O-]
+quenchers,Q4,Q4,benzo[b]thiophene,C12=CC=CC=C1C=CS2,no,0.44,c1ccc2[s+]csc2c1
+quenchers,Q5,Q5,quinoxaline,C12=NC=CN=C1C=CC=C2,no,0.435,Ic1cnc2ccccc2n1 
+quenchers,Q6,Q6,isoquinoline,C12=CN=CC=C1C=CC=C2,no,0.765,c1cc2cnccc2cn1
+quenchers,Q7,Q7,coumarin,O=C1Oc2ccccc2C=C1,no,0.467,O=c1ccc2c(Br)cccc2o1
+quenchers,Q8,Q8,benzophenone O-(isopropoxycarbonyl) oxime,CC(OC(O/N=C(C1=CC=CC=C1)\C2=CC=CC=C2)=O)C,no,0.421,CC(C)OC(=O)Cc1ccccc1 
+quenchers,Q9,Q9,3-methyl-2-phenylthiophene,CC1=C(C2=CC=CC=C2)SC=C1,no,0.429,Cc1ccsc1-c1cccc(N[C@H](C)C(N)=O)c1
+quenchers,Q10,Q10,diphenyl disulfide,C1(SSC2=CC=CC=C2)=CC=CC=C1,no,0.391,Cc1ccccc1Sc1ccccc1
+quenchers,Q11,Q11,dibenzyl disulfide,C1(CSSCC2=CC=CC=C2)=CC=CC=C1,no,0.462,O=C(SCc1ccccc1)c1ccccc1
+quenchers,Q12,Q12,"1,2-dihydro-1,2-benzazaborinine",C12=CC=CC=C1C=CBN2,no,0.364,C1=Cc2ccccc21 
+quenchers,Q13,Q13,N-methylmaleimide,O=C1C=CC(N1C)=O,no,0.45,CC(C)(C)N1C(=O)C=CC1=O
+quenchers,Q14,Q14,butyl methacrylate,CC(C(OCCCC)=O)=C,no,0.586,C=C(C)C(=O)OCCOCCOCC
+quenchers,Q15,Q15,indene,C12=CC=CC=C1C=CC2,yes,1.0,C1=Cc2ccccc2C1
+quenchers,Q16,Q16,5-methylpyridin-2(1H)-one,O=C1NC=C(C)C=C1,no,0.5,O=c1ccc(F)c[nH]1
+quenchers,Q17,Q17,dibenzyl diselenide,C1(C[Se][Se]CC2=CC=CC=C2)=CC=CC=C1,no,0.45,CCc1ccccc1
+quenchers,Q18,Q18,"5,5-dimethyl-3-phenyl-4,5-dihydro-1,2,4-oxadiazole",CC1(C)NC(C2=CC=CC=C2)=NO1,no,0.375,C[C@]1(O)ON=C(c2ccccc2)[C@@H]1c1ccccc1 
+quenchers,Q19,Q19,benzophenone O-[(benzylsulfanyl)carbonyl] oxime,O=C(SCC1=CC=CC=C1)O/N=C(C2=CC=CC=C2)\C3=CC=CC=C3,no,0.543,O=C(SCc1ccccc1)c1ccccc1
+quenchers,Q20,Q20,naphthalene,C12=CC=CC=C1C=CC=C2,no,0.571,O=c1ccc2ccccc2cc1
+quenchers,Q21,Q21,ethyl 3-phenylpropiolate,CCOC(=O)C#Cc1ccccc1,yes,1.0,CCOC(=O)C#Cc1ccccc1
+quenchers,Q22,Q22,4-oxo-2-phenylquinazolin-3(4H)-yl 3-phenylpropanoate,O=C1N(OC(CCC2=CC=CC=C2)=O)C(C3=CC=CC=C3)=NC4=CC=CC=C41,no,0.414,COC(=O)COn1c(SC)nc2ccccc2c1=O
+quenchers,Q23,Q23,"2-(benzo[b]thiophen-2-yl)-4,4,5,5-tetramethyl-1,3,2-dioxaborolane",CC(O1)(C)C(C)(C)OB1C2=CC3=CC=CC=C3S2,no,0.442,Cc1nc2ccc(B3OC(C)(C)C(C)(C)O3)cc2s1
+quenchers,Q24,Q24,"2-(benzofuran-2-yl)-4,4,5,5-tetramethyl-1,3,2-dioxaborolane",CC(O1)(C)C(C)(C)OB1C2=CC3=CC=CC=C3O2,no,0.405,CC1(C)OB(c2ccccc2O)OC1(C)C 
+quenchers,Q25,Q25,2-bromobenzo[b]thiophene,BrC1=CC2=CC=CC=C2S1,no,0.424,c1ccc2sc(N3CCCCC3)cc2c1 
+quenchers,Q26,Q26,2-bromobenzofuran,BrC1=CC2=CC=CC=C2O1,no,0.452,O=[S@](O)c1cc2ccccc2o1
+quenchers,Q27,Q27,"2,5-dibromothiophene",BrC1=CC=C(Br)S1,no,0.588,Fc1ccc(Br)s1 
+quenchers,Q28,Q28,2-benzoylthiazole,O=C(C1=CC=CC=C1)C2=NC=CS2,no,0.6,O=C(c1nccs1)c1ccccc1Br
+quenchers,Q29,Q29,"4,4-dimethyl-3-phenylisoxazol-5(4H)-one",O=C1C(C)(C)C(C2=CC=CC=C2)=NO1,no,0.366,C[C@]1(O)ON=C(c2ccccc2)[C@@H]1c1ccccc1 
+quenchers,Q30,Q30,(E)-stilbene,C1(/C=C/C2=CC=CC=C2)=CC=CC=C1,no,0.688,Br/C=C/c1ccccc1 
+quenchers,Q31,Q31,"6-phenyl-5-oxa-6-azaspiro[2.4]heptane-4,7-dione",O=C1N(C2=CC=CC=C2)OC(C13CC3)=O,no,0.333,O=C1CCN(c2ccccc2)CC1 
+quenchers,Q32,Q32,1-(thiobenzoyl)pyrrolidine,S=C(N1CCCC1)C2=CC=CC=C2,no,0.607,Cc1ccc(C(=S)N2CCCCCC2)cc1
+quenchers,Q33,Q33,N-methyl-N-phenylpropanethioamide,S=C(N(C1=CC=CC=C1)C)CC,no,0.515,CN(C(=S)NCc1ccccc1)c1ccccc1 
+quenchers,Q34,Q34,"(Z)-3,4-dihydronaphthalen-1(2H)-one O-methyl oxime",CO/N=C1CCCC2=CC=CC=C2/1,no,0.45,N/C(S)=N\N=C1/CCCCc2ccccc21
+quenchers,Q35,Q35,(Z)-stilbene,C1(/C=C\C2=CC=CC=C2)=CC=CC=C1,no,0.688,Br/C=C/c1ccccc1 
+quenchers,Q36,Q36,2-acetyl-1-methylpyrrole,CN1C(C(C)=O)=CC=C1,no,0.405,Cn1cccc1C(=O)NCCSCC(C)(C)O 
+quenchers,Q37,Q37,"1-bromo-4-(2,2-difluorovinyl)benzene",F/C(F)=C/C1=CC=C(Br)C=C1,no,0.414,Oc1cc(O)cc(/C=C/c2ccc(Br)cc2)c1 
+quenchers,Q38,Q38,"1,3-butadiene",C=CC=C,yes,1.0,C=CC=C
+quenchers,Q39,Q39,4-methyl-2-phenylthiazole,CC1=CSC(=N1)C2=CC=CC=C2,no,0.529,CNCc1csc(-c2ccccc2)n1
+quenchers,Q40,Q40,2-phenyloxazole,C1(C2=CC=CC=C2)=NC=CO1,no,0.4,c1ccc(-c2ccnc(-c3ccccc3)c2)cc1
+quenchers,Q41,Q41,alpha-methylstyrene,C=C(C)C1=CC=CC=C1,no,0.478,C=C(CO)c1ccccc1 
+quenchers,Q42,Q42,2-benzoylfuran,O=C(C1=CC=CC=C1)C2=CC=CO2,no,0.517,O=C(CCC(=O)c1ccco1)c1ccco1
+quenchers,Q43,Q43,2-acetyl-4-methylthiophene,O=C(C)C1=CC(C)=CS1,no,0.516,COC(=O)c1csc(C(C)=O)c1
+quenchers,Q44,Q44,2-acetylpyridine,CC(C1=NC=CC=C1)=O,no,0.621,CC(=O)CC(=O)c1ccccn1 
+quenchers,Q45,Q45,phenyl vinyl selenoxide,O=[Se](C=C)C1=CC=CC=C1,no,0.364,O=c1cccccc1
+quenchers,Q46,Q46,"2,2-dimethyl-3-phenyl-2H-azirine",CC1(C)C(C2=CC=CC=C2)=N1,no,0.407,C[C@]12C=CC=C[C@]1(C)C(c1ccccc1)=C2c1ccccc1 
+quenchers,Q47,Q47,methyl quinoline-8-carboxylate,O=C(C1=CC=CC2=CC=CN=C21)OC,no,0.658,COC(=O)c1cc(Br)cc2cccnc12
+quenchers,Q48,Q48,cyclohex-2-en-1-one,O=C1C=CCCC1,no,0.842,O=C1C=CCCCC1
+Paton,P1,Paton-1,ethene,C=C,no,0.167,C=CC=C
+Paton,P2-E,(E)-Paton-2,(E)-stilbene,c1ccc(/C=C/c2ccccc2)cc1,no,0.688,Br/C=C/c1ccccc1 
+Paton,P2-Z,(Z)-Paton-2,(Z)-stilbene,c1ccc(/C=C\c2ccccc2)cc1,no,0.688,Br/C=C/c1ccccc1 
+Paton,P3,Paton-3,"1,1-dichloroethene",C=C(Cl)Cl,no,0.556,C=C(F)Cl
+Paton,P4,Paton-4,tetramethylethene,CC(C)=C(C)C,no,0.444,CC(C)=C(C)Br
+Paton,P5,Paton-5,cyclohexene,C1=CCCCC1,no,0.889,C1=C\CCCCCC/1
+Paton,P6,Paton-6,cyclopentene,C1=CCCC1,no,0.7,C1=C\CCCCCC/1
+Paton,P7,Paton-7,norbornene,C1=CC2CCC1C2,no,0.333,O[C@@H]1C[C@H]2C=C[C@@H]1C2
+Paton,P8,Paton-8,styrene,C=Cc1ccccc1,no,0.524,C=C/C=C/c1ccccc1
+Paton,P9,Paton-9,indene,C1=Cc2ccccc2C1,yes,1.0,C1=Cc2ccccc2C1
+Paton,P10,Paton-10,(E)-beta-methylstyrene,C/C=C/c1ccccc1,no,0.55,Br/C=C/c1ccccc1 
+Paton,P11,Paton-11,(Z)-beta-methylstyrene,C/C=C\c1ccccc1,no,0.55,Br/C=C/c1ccccc1 
+Paton,P12,Paton-12,isoprene,C=CC(C)=C,no,0.333,C=C/C(C)=C/CC=C(C)C
+Paton,P13,Paton-13,cyclohex-2-en-1-one,O=C1C=CCCC1,no,0.842,O=C1C=CCCCC1
+Paton,P14,Paton-14,diphenylacetylene,c1ccc(C#Cc2ccccc2)cc1,no,0.55,OC(C#Cc1ccccc1)C#Cc1ccccc1
+Paton,P15,Paton-15,(E)-dimethyldiazene,C/N=N/C,no,0.2,C/N=C(\C)NC
+Paton,P16,Paton-16,benzene,c1ccccc1,no,0.273,N[n+]1ccccc1
+Paton,P17,Paton-17,naphthalene,c1ccc2ccccc2c1,no,0.571,O=c1ccc2ccccc2cc1
+Paton,P18,Paton-18,azulene,c1ccc2cccc2cc1,no,0.5,Cc1cc(-c2ccccc2)cc(C)c2cccc1-2
+Paton,P19,Paton-19,biphenyl,c1ccc(-c2ccccc2)cc1,no,0.5,Nc1cc2cccccc-2c1
+Paton,P20,Paton-20,9H-fluoren-9-one oxime,ON=C1c2ccccc2-c2ccccc21,no,0.609,ON=C1c2ccccc2CCc2ccccc21
+Paton,P21,Paton-21,9H-xanthen-9-one oxime,ON=C1c2ccccc2Oc2ccccc21,no,0.433,Fc1cccc2oc3ccccc3c12
+Paton,P22,Paton-22,phenyl azide,[N-]=[N+]=Nc1ccccc1,no,0.538,[N-]=[N+]=Nc1cccc(F)c1
+Paton,P23,Paton-23,cyclohexyl azide,[N-]=[N+]=NC1CCCCC1,no,0.5,[N-]=[N+]=N[C@@H]1CCCCC[C@@H]1O
+Ma,quinoline,quinoline,quinoline,c1ccc2ncccc2c1,no,0.609,c1ccc2cc3ncccc3cc2c1
+Ma,isoquinoline,isoquinoline,isoquinoline,c1ccc2cnccc2c1,no,0.765,c1cc2cnccc2cn1
+Ma,phenanthridine,phenanthridine,phenanthridine,c1ccc2c(c1)cnc1ccccc12,no,0.516,c1ccc2c(c1)ncc1c[nH]nc12
+Ma,benzofquinoline,benzofquinoline,benzo[f]quinoline,c1ccc2c(c1)ccc1ncccc12,no,0.714,c1ccc2cc3c(ccc4ncccc43)cc2c1 
+Ma,47phenanthroline,47phenanthroline,"4,7-phenanthroline",c1cnc2ccc3ncccc3c2c1,no,0.625,Clc1ccc2ncccc2c1Cl
+Ma,a,Ma-a,tert-butyl 1H-indole-1-carboxylate (N-Boc indole),CC(C)(C)OC(=O)n1ccc2ccccc21,no,0.6,CC(C)(C)OC(=O)n1ccc2c(Br)cccc21 
+Ma,b,Ma-b,benzofuran,c1ccc2occc2c1,no,0.462,c1cnc2occc2c1
+Ma,c,Ma-c,thiophene,c1ccsc1,no,0.312,S=c1ccscc1
+Ma,d,Ma-d,iodobenzene,Ic1ccccc1,no,0.4,Sc1cccc(I)c1
+Ma,e,Ma-e,cyclobutanone,O=C1CCC1,no,0.727,O=C1CCCCC(=O)CCCC1
+Ma,f,Ma-f,benzyl methyl ether (Bn-O-Me),COCc1ccccc1,no,0.517,COCCNCCOCc1ccccc1
+Ma,g,Ma-g,N-methylbenzamide (Bz-NH-Me),CNC(=O)c1ccccc1,no,0.577,CCNC(=O)c1ccccc1 
+Ma,h,Ma-h,N-methyl-4-methylbenzenesulfonamide (Ts-NH-Me),Cc1ccc(S(=O)(=O)NC)cc1,no,0.533,CCOc1ccc(S(=O)(=O)NC)cc1
+Ma,i,Ma-i,N-methylbut-2-ynamide,CC#CC(=O)NC,no,0.45,CC#CC(=O)O
+Ma,j,Ma-j,methyl (E)-but-2-enoate (methyl crotonate),C/C=C/C(=O)OC,no,0.632,COC(=O)/C=C/C=C/C(=O)OC 
+Ma,k,Ma-k,N-methylethenesulfonamide (ethenyl sulfonamide),C=CS(=O)(=O)NC,no,0.292,C=CS(=O)(=O)C1CC1
+Ma,l,Ma-l,naphthalene,c1ccc2ccccc2c1,no,0.571,O=c1ccc2ccccc2cc1
+Ma,anthracene,anthracene,anthracene,c1ccc2cc3ccccc3cc2c1,no,0.562,c1ccc2nc3ccccc3cc2c1
+Ma,phenanthrene,phenanthrene,phenanthrene,c1ccc2c(c1)ccc1ccccc12,no,0.5,Oc1c(F)ccc2ccccc12
+Maseras,1E,(E)-Maseras-1,"ethyl (E)-3-(4,4,5,5-tetramethyl-1,3,2-dioxaborolan-2-yl)but-2-enoate",C/C(=C/C(=O)OCC)B1OC(C)(C)C(C)(C)O1,no,0.471,CCOC(=O)/C=C(\C)Br 
+Maseras,1Z,(Z)-Maseras-1,"ethyl (Z)-3-(4,4,5,5-tetramethyl-1,3,2-dioxaborolan-2-yl)but-2-enoate",C/C(=C\C(=O)OCC)B1OC(C)(C)C(C)(C)O1,no,0.471,CCOC(=O)/C=C(\C)Br 
+Maseras,2E,(E)-Maseras-2,ethyl (E)-3-phenylbut-2-enoate,C/C(=C\C(=O)OCC)c1ccccc1,no,0.525,CCOC(=O)/C=C(/Sc1ccccc1)C(=O)OCC
+Maseras,2Z,(Z)-Maseras-2,ethyl (Z)-3-phenylbut-2-enoate,C/C(=C/C(=O)OCC)c1ccccc1,no,0.525,CCOC(=O)/C=C(/Sc1ccccc1)C(=O)OCC
+Maseras,3E,(E)-Maseras-3,"4,4,5,5-tetramethyl-2-[(E)-2-phenylprop-1-en-1-yl]-1,3,2-dioxaborolane",C/C(=C\B1OC(C)(C)C(C)(C)O1)c1ccccc1,no,0.381,COc1ccccc1/C=C/B1OC(C)(C)C(C)(C)O1
+Maseras,3Z,(Z)-Maseras-3,"4,4,5,5-tetramethyl-2-[(Z)-2-phenylprop-1-en-1-yl]-1,3,2-dioxaborolane",C/C(=C/B1OC(C)(C)C(C)(C)O1)c1ccccc1,no,0.381,COc1ccccc1/C=C/B1OC(C)(C)C(C)(C)O1
+Maseras,4E,(E)-Maseras-4,ethyl (E)-3-(naphthalen-2-yl)but-2-enoate,C/C(=C\C(=O)OCC)c1ccc2ccccc2c1,no,0.5,CCOC(=O)Oc1ccc2ccccc2c1 
+Maseras,4Z,(Z)-Maseras-4,ethyl (Z)-3-(naphthalen-2-yl)but-2-enoate,C/C(=C/C(=O)OCC)c1ccc2ccccc2c1,no,0.5,CCOC(=O)Oc1ccc2ccccc2c1 
+Maseras,PC_TX,TXT,TX,O=C1c2ccccc2Sc2ccccc21,no,0.545,c1ccc2c(c1)sc1c3ccccc3sc21
+Leonori,N1,Leonori-N1,nitrobenzene,O=[N+]([O-])c1ccccc1,no,0.556,O=[N+]([O-])c1ccc(CNCc2ccccc2)cc1
+Leonori,N2,Leonori-N2,1-methyl-2-nitrobenzene,Cc1ccccc1[N+](=O)[O-],no,0.621,Cc1ccccc1Oc1ccccc1[N+](=O)[O-]
+Leonori,N3,Leonori-N3,1-methoxy-2-nitrobenzene,COc1ccccc1[N+](=O)[O-],no,0.613,Cc1ccccc1Oc1ccccc1[N+](=O)[O-]
+Leonori,N4,Leonori-N4,1-fluoro-2-nitrobenzene,O=[N+]([O-])c1ccccc1F,no,0.63,Nc1c(F)cccc1[N+](=O)[O-]
+Leonori,N5,Leonori-N5,ethyl 2-nitrobenzoate,CCOC(=O)c1ccccc1[N+](=O)[O-],no,0.73,CCOC(=O)c1cccc([N+](=O)[O-])c1Br
+Leonori,N6,Leonori-N6,2-nitrobenzonitrile,N#Cc1ccccc1[N+](=O)[O-],no,0.562,N#Cc1cnccc1[N+](=O)[O-]
+Leonori,N7,Leonori-N7,1-nitro-2-(trifluoromethyl)benzene,O=[N+]([O-])c1ccccc1C(F)(F)F,no,0.643,CC(C)(C)c1ccccc1[N+](=O)[O-]
+Leonori,N8,Leonori-N8,1-methyl-3-nitrobenzene,Cc1cccc([N+](=O)[O-])c1,no,0.567,CN(C)c1cccc([N+](=O)[O-])c1
+Leonori,N9,Leonori-N9,1-methoxy-3-nitrobenzene,COc1cccc([N+](=O)[O-])c1,no,0.606,O=[N+]([O-])c1cccc(OC(Cl)(Cl)Cl)c1
+Leonori,N10,Leonori-N10,1-fluoro-3-nitrobenzene,O=[N+]([O-])c1cccc(F)c1,no,0.548,O=[N+]([O-])c1ccc(F)c(-c2cc(F)ccc2F)c1 
+Leonori,N11,Leonori-N11,ethyl 3-nitrobenzoate,CCOC(=O)c1cccc([N+](=O)[O-])c1,no,0.744,CCCCOC(=O)c1cccc([N+](=O)[O-])c1
+Leonori,N12,Leonori-N12,3-nitrobenzonitrile,N#Cc1cccc([N+](=O)[O-])c1,no,0.545,N#Cc1cc(Cl)cc([N+](=O)[O-])c1
+Leonori,N13,Leonori-N13,1-nitro-3-(trifluoromethyl)benzene,O=[N+]([O-])c1cccc(C(F)(F)F)c1,no,0.5,Nc1ccc([N+](=O)[O-])cc1C(F)(F)F 
+Leonori,N14,Leonori-N14,1-methyl-4-nitrobenzene,Cc1ccc([N+](=O)[O-])cc1,no,0.581,Cc1ccc(Nc2ccc([N+](=O)[O-])ccc2=O)cc1
+Leonori,N15,Leonori-N15,1-methoxy-4-nitrobenzene,COc1ccc([N+](=O)[O-])cc1,no,0.552,Nc1ccc(Oc2ccc([N+](=O)[O-])cc2)cc1
+Leonori,N16,Leonori-N16,1-fluoro-4-nitrobenzene,O=[N+]([O-])c1ccc(F)cc1,no,0.75,O=[N+]([O-])c1ccc(Nc2ccc(F)cc2)cc1
+Leonori,N17,Leonori-N17,ethyl 4-nitrobenzoate,CCOC(=O)c1ccc([N+](=O)[O-])cc1,no,0.676,CCCCCCOC(=O)c1ccc([N+](=O)[O-])cc1 
+Leonori,N18,Leonori-N18,4-nitrobenzonitrile,N#Cc1ccc([N+](=O)[O-])cc1,no,0.516,N#Cc1cc(Cl)cc([N+](=O)[O-])c1
+Leonori,N19,Leonori-N19,1-nitro-4-(trifluoromethyl)benzene,O=[N+]([O-])c1ccc(C(F)(F)F)cc1,no,0.63,CC(C)(N)c1ccc([N+](=O)[O-])cc1
+Leonori,N20,Leonori-N20,"1,2-dimethoxy-3-nitrobenzene",COc1cccc([N+](=O)[O-])c1OC,no,0.622,COc1c(OC2COC2)cccc1[N+](=O)[O-]
+Leonori,N21,Leonori-N21,"2,4-dimethoxy-1-nitrobenzene",COc1ccc([N+](=O)[O-])c(OC)c1,no,0.632,COc1ccc([N+](=O)[O-])c(OCc2ccccc2)c1
+Leonori,N22,Leonori-N22,"1,4-dimethoxy-2-nitrobenzene",COc1ccc(OC)c([N+](=O)[O-])c1,no,0.727,CCOc1ccc(OC)cc1[N+](=O)[O-]
+Leonori,N23,Leonori-N23,"1,3-dimethoxy-2-nitrobenzene",COc1cccc(OC)c1[N+](=O)[O-],no,0.741,COc1cccc(F)c1[N+](=O)[O-]
+Leonori,N24,Leonori-N24,"1,2-dimethoxy-4-nitrobenzene",COc1ccc([N+](=O)[O-])cc1OC,no,0.75,COc1cc([N+](=O)[O-])ccc1-c1ccc([N+](=O)[O-])cc1OC
+Leonori,N25,Leonori-N25,"1,3-dimethoxy-5-nitrobenzene",COc1cc(OC)cc([N+](=O)[O-])c1,no,0.5,COc1cc(OC)c(C)c([N+](=O)[O-])c1
+Leonori,N26,Leonori-N26,2-methoxy-4-nitrobenzonitrile,COc1cc([N+](=O)[O-])ccc1C#N,no,0.618,COc1cc([N+](=O)[O-])ccc1-c1ccc([N+](=O)[O-])cc1OC
+Leonori,N27,Leonori-N27,3-methoxy-5-nitrobenzonitrile,COc1cc(C#N)cc([N+](=O)[O-])c1,no,0.571,N#Cc1cc(Cl)cc([N+](=O)[O-])c1
+Leonori,N28,Leonori-N28,2-methoxy-4-nitro-1-(trifluoromethyl)benzene,COc1cc([N+](=O)[O-])ccc1C(F)(F)F,no,0.618,COc1cc([N+](=O)[O-])ccc1-c1ccc([N+](=O)[O-])cc1OC
+Leonori,N29,Leonori-N29,1-methoxy-3-nitro-5-(trifluoromethyl)benzene,COc1cc([N+](=O)[O-])cc(C(F)(F)F)c1,no,0.45,O=[N+]([O-])c1cc(Br)cc(OC(F)(F)F)c1 
+Leonori,N30,Leonori-N30,2-methoxy-5-nitrobenzonitrile,COc1ccc([N+](=O)[O-])cc1C#N,no,0.571,COc1cc([N+](=O)[O-])ccc1-c1ccc([N+](=O)[O-])cc1OC
+Leonori,N31,Leonori-N31,4-methoxy-1-nitro-3-(trifluoromethyl)benzene,COc1ccc([N+](=O)[O-])cc1C(F)(F)F,no,0.735,O=[N+]([O-])c1ccc(OC(F)(F)F)c(C(F)(F)F)c1
+Leonori,N32,Leonori-N32,"5-nitrobenzene-1,3-dicarbonitrile",N#Cc1cc(C#N)cc([N+](=O)[O-])c1,no,0.741,N#Cc1cc(Cl)cc([N+](=O)[O-])c1
+Leonori,N33,Leonori-N33,"1-nitro-3,5-bis(trifluoromethyl)benzene",O=[N+]([O-])c1cc(C(F)(F)F)cc(C(F)(F)F)c1,no,0.485,NC(=O)c1c([N+](=O)[O-])cc(C(F)(F)F)cc1[N+](=O)[O-] 
+Leonori,N34,Leonori-N34,1-nitronaphthalene,O=[N+]([O-])c1cccc2ccccc12,no,0.613,O=[N+]([O-])c1cccc2cc(Br)ccc12
+Leonori,N35,Leonori-N35,"4-methoxy-4-nitro-1,1-biphenyl",COc1ccc(-c2ccc([N+](=O)[O-])cc2)cc1,no,0.548,CCc1ccc(-c2ccc([N+](=O)[O-])cc2)cc1
+Leonori,N36,Leonori-N36,2-methoxy-1-methyl-4-nitrobenzene,COc1cc([N+](=O)[O-])ccc1C,no,0.7,COc1cc([N+](=O)[O-])ccc1-c1ccc([N+](=O)[O-])cc1OC
+Leonori,1E,(E)-Leonori-5,ethyl (E)-3-phenylpent-2-enoate,CCOC(=O)/C=C(\CC)c1ccccc1,no,0.656,CC/C(=C\C(=O)O)c1ccccc1
+Leonori,1Z,(Z)-Leonori-5,ethyl (Z)-3-phenylpent-2-enoate,CCOC(=O)/C=C(/CC)c1ccccc1,no,0.656,CC/C(=C\C(=O)O)c1ccccc1
+Leonori,2E,(E)-Leonori-2,methyl (E)-3-phenylbut-2-enoate,COC(=O)/C=C(\C)c1ccccc1,no,0.677,COC(=O)/C=C(\C)c1ccc(F)cc1 
+Leonori,2Z,(Z)-Leonori-2,methyl (Z)-3-phenylbut-2-enoate,COC(=O)/C=C(/C)c1ccccc1,no,0.677,COC(=O)/C=C(\C)c1ccc(F)cc1 
+Leonori,27,Leonori-27,(E)-cinnamyl allyl ether,C=CCOC/C=C/c1ccccc1,no,0.472,O=C(OC/C=C/c1ccccc1)c1ccccc1
+Leonori,S11E,(E)-Leonori-S11,ethyl (E)-3-methylpent-2-enoate,CCOC(=O)/C=C(\C)CC,no,0.615,CCOC(=O)/C=C(\C)Br 
+Leonori,S11Z,(Z)-Leonori-S11,ethyl (Z)-3-methylpent-2-enoate,CCOC(=O)/C=C(/C)CC,no,0.615,CCOC(=O)/C=C(\C)Br 
+Leonori,S12,Leonori-S12,ethyl (E)-3-(adamantan-1-yl)but-2-enoate,CCOC(=O)/C=C(\C)C12CC3CC(CC(C3)C1)C2,no,0.588,C/C(=C\C(=O)O)[C@]12C[C@H]3C[C@H](C[C@H](C3)C1)C2
+Bach,7a,Bach-7a,"N,N-dibenzylbuta-2,3-dienamide",C=C=CC(=O)N(Cc1ccccc1)Cc1ccccc1,no,0.415,CC[C@H](N)C(=O)N(CC)Cc1ccccc1
+Bach,7b,Bach-7b,"N,N-bis(3-chlorobenzyl)buta-2,3-dienamide",C=C=CC(=O)N(Cc1cccc(Cl)c1)Cc1cccc(Cl)c1,no,0.452,C=C(Cl)CCCc1cccc(Cl)c1
+Bach,7c,Bach-7c,"N,N-bis(4-fluorobenzyl)buta-2,3-dienamide",C=C=CC(=O)N(Cc1ccc(F)cc1)Cc1ccc(F)cc1,no,0.396,O=C(c1ncc[nH]1)N(CCO)Cc1ccc(F)cc1
+Bach,7d,Bach-7d,"N,N-bis(3,5-dimethylbenzyl)buta-2,3-dienamide",C=C=CC(=O)N(Cc1cc(C)cc(C)c1)Cc1cc(C)cc(C)c1,no,0.368,Cc1cc(N)cc(CN(C)C)c1
+Bach,7f,Bach-7f,"N-benzyl-N-methylbuta-2,3-dienamide",C=C=CC(=O)N(C)Cc1ccccc1,no,0.5,CN(Cc1ccccc1)C(=O)CCN
+Bach,7g,Bach-7g,"N-(4-fluorobenzyl)-N-methylbuta-2,3-dienamide",C=C=CC(=O)N(C)Cc1ccc(F)cc1,no,0.488,CN(Cc1ccc(F)cc1)C(=O)C1CCC1
+Bach,7h,Bach-7h,"N-methyl-N-(naphthalen-2-ylmethyl)buta-2,3-dienamide",C=C=CC(=O)N(C)Cc1ccc2ccccc2c1,no,0.422,CC(=O)NCc1ccc2ccccc2c1
+Bach,7i,Bach-7i,"N-(4-bromobenzyl)-N-methylbuta-2,3-dienamide",C=C=CC(=O)N(C)Cc1ccc(Br)cc1,no,0.38,CN(Cc1cnn(C)c1)C(=O)c1ccc(Br)cc1
+Bach,7j,Bach-7j,"N-benzyl-N-(tert-butyl)buta-2,3-dienamide",C=C=CC(=O)N(Cc1ccccc1)C(C)(C)C,no,0.444,COCC(C)(C)N(Cc1ccccc1)C(C)=O
+Bach,7k,Bach-7k,"N-benzyl-N-isopropylbuta-2,3-dienamide",C=C=CC(=O)N(Cc1ccccc1)C(C)C,no,0.5,CC(C)N(Cc1ccccc1)C(=O)c1ccncc1
+Bach,7l,Bach-7l,"N-benzyl-N-[(trimethylsilyl)methyl]buta-2,3-dienamide",C=C=CC(=O)N(Cc1ccccc1)C[Si](C)(C)C,no,0.375,CC[C@H](N)C(=O)N(CC)Cc1ccccc1
+Bach,7m,Bach-7m,"N-benzyl-N-[2-(benzyloxy)ethyl]buta-2,3-dienamide",C=C=CC(=O)N(Cc1ccccc1)CCOCc1ccccc1,no,0.405,OCCOCc1ccccc1 
+Bach,7n,Bach-7n,"N-allyl-N-phenylbuta-2,3-dienamide",C=C=CC(=O)N(CC=C)c1ccccc1,no,0.513,C=CCN(C(=S)c1ccccc1)c1ccccc1
+Bach,11,Bach-11,"N,N-dibenzyl-5,5-dimethylhexa-2,3-dienamide (racemic allene)",CC(C)(C)C=C=CC(=O)N(Cc1ccccc1)Cc1ccccc1,no,0.4,CC[C@H](N)C(=O)N(CC)Cc1ccccc1
+Bach,13b,Bach-13b,"N-benzhydryl-N-methylbuta-2,3-dienamide",C=C=CC(=O)N(C)C(c1ccccc1)c1ccccc1,no,0.372,C[C@H](c1ccccc1)N(C)C(=O)Nc1ccccc1
+Bach,13c,Bach-13c,"N,N-diisopropylbuta-2,3-dienamide",C=C=CC(=O)N(C(C)C)C(C)C,no,0.294,CC(C)N(C(=O)c1ccc(O)cc1)C(C)C
+Bach,13d,Bach-13d,"N,N-dicyclohexylbuta-2,3-dienamide",C=C=CC(=O)N(C1CCCCC1)C1CCCCC1,no,0.317,C[C@H](O)CN(CC(=O)O)C1CCCCC1
+Bach,PC_XT,XT,XT,O=c1c2ccccc2oc2ccccc12,no,0.607,O=c1c2ccccc2oc2c1ccc1ccccc12
+Bach,PC_TXT,TXT,TXT,O=c1c2ccccc2sc2ccccc12,no,0.545,c1ccc2c(c1)sc1c3ccccc3sc21

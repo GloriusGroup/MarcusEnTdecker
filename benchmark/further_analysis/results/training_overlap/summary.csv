@@ -1,0 +1,7 @@
+case,n,n_in_training,nn_tanimoto_median,nn_tanimoto_min,nn_tanimoto_max,n_nn_tanimoto_ge_0_6,n_nn_tanimoto_lt_0_4
+quenchers,48,3,0.472,0.333,1.0,12,6
+Paton,24,1,0.544,0.167,1.0,7,5
+Ma,19,0,0.562,0.292,0.765,7,2
+Maseras,9,0,0.5,0.381,0.545,0,2
+Leonori,44,0,0.617,0.45,0.75,27,0
+Bach,19,0,0.415,0.294,0.607,1,7

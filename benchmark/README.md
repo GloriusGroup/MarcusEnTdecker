@@ -167,6 +167,7 @@ Each script writes to `further_analysis/results/<script>/`. Besides the dataset,
 | `dvte_reorganization.py` | DvTE − E_T against λ, symmetric against asymmetric barrier, driving-force bins and removal of the energy gate |
 | `ml_vs_dft.py` | the criterion with ML against DFT quencher parameters: per-quencher deviations and change in correct predictions |
 | `estimator_sensitivity.py` | Stern–Volmer final fit by OLS (default; main results), Theil–Sen or the lower MAE of the two (sensitivity): fits and labels per pair; scored pairs, label changes against OLS, accuracy and MCC of the shown criteria per quencher class |
+| `training_overlap.py` | benchmark quenchers and literature molecules against the training set (`../ml/data/training_dataset_full.csv`): exact match of the canonical SMILES without stereochemistry, nearest-neighbour Tanimoto (Morgan, radius 2, 2048 bits); summary per case |
 
 ## Literature
 
