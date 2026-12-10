@@ -18,8 +18,11 @@ score sqrt(n) / (1 + MAE)^4: n counts every point of the range, and the MAE is t
 OLS fit to the range without its point furthest from the Theil-Sen line through I0/I = 1
 at [Q] = 0 (ranges of 4 or more points). That point is also dropped from the chosen points
 if removing it lowers the MAE of the Theil-Sen line by more than 20 %, unless it is the
-[Q] = 0 point. Final fit: OLS with a free intercept on the chosen points (`fit_method`
-"linear").
+[Q] = 0 point.
+
+Final fit: OLS with a free intercept on the chosen points (`fit_method` "linear"). OLS is
+the only and default estimator of the pipeline and gives all labels and numbers of the
+paper.
 
 `quenches` = 1 if the fit clears any rung: K_SV > 50 at r2 > 0.75, > 20 at 0.80, > 10 at
 0.90, > 0 at 0.99. `rung` gives the rung.
