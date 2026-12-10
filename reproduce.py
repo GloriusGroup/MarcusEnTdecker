@@ -82,6 +82,8 @@ PIPELINE = [
      "data/exp_dataset_ent.csv"),
     ("further_analysis", "benchmark/further_analysis/ml_vs_dft.py",
      "benchmark/further_analysis/results/quencher_classes/quencher_classes.csv"),
+    ("further_analysis", "benchmark/further_analysis/estimator_sensitivity.py",
+     "benchmark/further_analysis/results/quencher_classes/quencher_classes.csv"),
     ("webapp", "webapp/scripts/build_photocatalysts.py",
      "data/computational_data_processed/photocatalyst_properties_calc.xlsx"),
 ]

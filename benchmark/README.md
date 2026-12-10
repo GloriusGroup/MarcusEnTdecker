@@ -166,6 +166,7 @@ Each script writes to `further_analysis/results/<script>/`. Besides the dataset,
 | `anharmonicity.py` | skewness and tail of the DvTE gap distributions (trajectory bootstrap), skewness against the signed error, ΔG shifted by the tail, crossing position, torsional instead of harmonic curves |
 | `dvte_reorganization.py` | DvTE − E_T against λ, symmetric against asymmetric barrier, driving-force bins and removal of the energy gate |
 | `ml_vs_dft.py` | the criterion with ML against DFT quencher parameters: per-quencher deviations and change in correct predictions |
+| `estimator_sensitivity.py` | Stern–Volmer final fit by OLS (default; main results), Theil–Sen or the lower MAE of the two (sensitivity): fits and labels per pair; scored pairs, label changes against OLS, accuracy and MCC of the shown criteria per quencher class |
 
 ## Literature
 

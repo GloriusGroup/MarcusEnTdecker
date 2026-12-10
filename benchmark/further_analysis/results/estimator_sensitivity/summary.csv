@@ -1,0 +1,76 @@
+estimator,estimator_label,default,label_changes_vs_ols,quencher_class,n,n_quench,n_no_quench,criterion,source,accuracy,MCC
+ols,OLS (default; main results),True,0,all,868,392,476,adiabatic,dft,0.713,0.469
+ols,OLS (default; main results),True,0,all,868,392,476,adiabatic,ml,0.718,0.466
+ols,OLS (default; main results),True,0,all,868,392,476,dvte_2024,dvte,0.768,0.541
+ols,OLS (default; main results),True,0,all,868,392,476,twogate_lifetime,dft,0.81,0.619
+ols,OLS (default; main results),True,0,all,868,392,476,twogate_lifetime_r7A,ml,0.778,0.559
+ols,OLS (default; main results),True,0,rigid,609,262,347,adiabatic,dft,0.773,0.553
+ols,OLS (default; main results),True,0,rigid,609,262,347,adiabatic,ml,0.754,0.523
+ols,OLS (default; main results),True,0,rigid,609,262,347,dvte_2024,dvte,0.752,0.513
+ols,OLS (default; main results),True,0,rigid,609,262,347,twogate_lifetime,dft,0.791,0.582
+ols,OLS (default; main results),True,0,rigid,609,262,347,twogate_lifetime_r7A,ml,0.754,0.516
+ols,OLS (default; main results),True,0,flexible,211,116,95,adiabatic,dft,0.611,0.269
+ols,OLS (default; main results),True,0,flexible,211,116,95,adiabatic,ml,0.616,0.281
+ols,OLS (default; main results),True,0,flexible,211,116,95,dvte_2024,dvte,0.825,0.645
+ols,OLS (default; main results),True,0,flexible,211,116,95,twogate_lifetime,dft,0.867,0.731
+ols,OLS (default; main results),True,0,flexible,211,116,95,twogate_lifetime_r7A,ml,0.863,0.724
+ols,OLS (default; main results),True,0,dissociative,48,14,34,adiabatic,dft,0.396,0.219
+ols,OLS (default; main results),True,0,dissociative,48,14,34,adiabatic,ml,0.708,0.0
+ols,OLS (default; main results),True,0,dissociative,48,14,34,dvte_2024,dvte,0.729,0.227
+ols,OLS (default; main results),True,0,dissociative,48,14,34,twogate_lifetime,dft,0.792,0.45
+ols,OLS (default; main results),True,0,dissociative,48,14,34,twogate_lifetime_r7A,ml,0.708,0.0
+ols,OLS (default; main results),True,0,flexible + dissociative,259,130,129,adiabatic,dft,0.571,0.261
+ols,OLS (default; main results),True,0,flexible + dissociative,259,130,129,adiabatic,ml,0.633,0.307
+ols,OLS (default; main results),True,0,flexible + dissociative,259,130,129,dvte_2024,dvte,0.807,0.614
+ols,OLS (default; main results),True,0,flexible + dissociative,259,130,129,twogate_lifetime,dft,0.853,0.707
+ols,OLS (default; main results),True,0,flexible + dissociative,259,130,129,twogate_lifetime_r7A,ml,0.834,0.668
+theil_sen,Theil-Sen (sensitivity),False,28,all,874,383,491,adiabatic,dft,0.713,0.476
+theil_sen,Theil-Sen (sensitivity),False,28,all,874,383,491,adiabatic,ml,0.72,0.475
+theil_sen,Theil-Sen (sensitivity),False,28,all,874,383,491,dvte_2024,dvte,0.765,0.536
+theil_sen,Theil-Sen (sensitivity),False,28,all,874,383,491,twogate_lifetime,dft,0.817,0.633
+theil_sen,Theil-Sen (sensitivity),False,28,all,874,383,491,twogate_lifetime_r7A,ml,0.781,0.568
+theil_sen,Theil-Sen (sensitivity),False,28,rigid,612,254,358,adiabatic,dft,0.776,0.561
+theil_sen,Theil-Sen (sensitivity),False,28,rigid,612,254,358,adiabatic,ml,0.753,0.526
+theil_sen,Theil-Sen (sensitivity),False,28,rigid,612,254,358,dvte_2024,dvte,0.745,0.503
+theil_sen,Theil-Sen (sensitivity),False,28,rigid,612,254,358,twogate_lifetime,dft,0.799,0.597
+theil_sen,Theil-Sen (sensitivity),False,28,rigid,612,254,358,twogate_lifetime_r7A,ml,0.757,0.525
+theil_sen,Theil-Sen (sensitivity),False,28,flexible,211,116,95,adiabatic,dft,0.611,0.269
+theil_sen,Theil-Sen (sensitivity),False,28,flexible,211,116,95,adiabatic,ml,0.616,0.281
+theil_sen,Theil-Sen (sensitivity),False,28,flexible,211,116,95,dvte_2024,dvte,0.825,0.645
+theil_sen,Theil-Sen (sensitivity),False,28,flexible,211,116,95,twogate_lifetime,dft,0.867,0.731
+theil_sen,Theil-Sen (sensitivity),False,28,flexible,211,116,95,twogate_lifetime_r7A,ml,0.863,0.724
+theil_sen,Theil-Sen (sensitivity),False,28,dissociative,51,13,38,adiabatic,dft,0.373,0.214
+theil_sen,Theil-Sen (sensitivity),False,28,dissociative,51,13,38,adiabatic,ml,0.745,0.0
+theil_sen,Theil-Sen (sensitivity),False,28,dissociative,51,13,38,dvte_2024,dvte,0.765,0.242
+theil_sen,Theil-Sen (sensitivity),False,28,dissociative,51,13,38,twogate_lifetime,dft,0.824,0.485
+theil_sen,Theil-Sen (sensitivity),False,28,dissociative,51,13,38,twogate_lifetime_r7A,ml,0.745,0.0
+theil_sen,Theil-Sen (sensitivity),False,28,flexible + dissociative,262,129,133,adiabatic,dft,0.565,0.263
+theil_sen,Theil-Sen (sensitivity),False,28,flexible + dissociative,262,129,133,adiabatic,ml,0.641,0.332
+theil_sen,Theil-Sen (sensitivity),False,28,flexible + dissociative,262,129,133,dvte_2024,dvte,0.813,0.626
+theil_sen,Theil-Sen (sensitivity),False,28,flexible + dissociative,262,129,133,twogate_lifetime,dft,0.859,0.718
+theil_sen,Theil-Sen (sensitivity),False,28,flexible + dissociative,262,129,133,twogate_lifetime_r7A,ml,0.84,0.679
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,all,871,392,479,adiabatic,dft,0.715,0.474
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,all,871,392,479,adiabatic,ml,0.718,0.466
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,all,871,392,479,dvte_2024,dvte,0.768,0.54
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,all,871,392,479,twogate_lifetime,dft,0.809,0.618
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,all,871,392,479,twogate_lifetime_r7A,ml,0.777,0.558
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,rigid,611,260,351,adiabatic,dft,0.774,0.555
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,rigid,611,260,351,adiabatic,ml,0.755,0.525
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,rigid,611,260,351,dvte_2024,dvte,0.753,0.516
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,rigid,611,260,351,twogate_lifetime,dft,0.795,0.589
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,rigid,611,260,351,twogate_lifetime_r7A,ml,0.758,0.525
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,flexible,212,117,95,adiabatic,dft,0.613,0.269
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,flexible,212,117,95,adiabatic,ml,0.618,0.281
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,flexible,212,117,95,dvte_2024,dvte,0.825,0.646
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,flexible,212,117,95,twogate_lifetime,dft,0.858,0.713
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,flexible,212,117,95,twogate_lifetime_r7A,ml,0.854,0.705
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,dissociative,48,15,33,adiabatic,dft,0.417,0.23
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,dissociative,48,15,33,adiabatic,ml,0.688,0.0
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,dissociative,48,15,33,dvte_2024,dvte,0.708,0.216
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,dissociative,48,15,33,twogate_lifetime,dft,0.771,0.425
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,dissociative,48,15,33,twogate_lifetime_r7A,ml,0.688,0.0
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,flexible + dissociative,260,132,128,adiabatic,dft,0.577,0.264
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,flexible + dissociative,260,132,128,adiabatic,ml,0.631,0.295
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,flexible + dissociative,260,132,128,dvte_2024,dvte,0.804,0.608
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,flexible + dissociative,260,132,128,twogate_lifetime,dft,0.842,0.685
+lower_mae,lower MAE of OLS and Theil-Sen (sensitivity),False,7,flexible + dissociative,260,132,128,twogate_lifetime_r7A,ml,0.823,0.647
