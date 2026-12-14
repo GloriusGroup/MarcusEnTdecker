@@ -39,8 +39,8 @@ def test_the_tc_limit_is_read_from_the_file(tmp_path):
 
 
 def test_the_analogue_warning_fires_below_the_limit_only():
-    assert reliability.analogue_warning(0.31, 0.382) == (
-        "no close training analogue (Tc = 0.31 < 0.38)")
+    assert reliability.analogue_warning(0.375, 0.382) == (
+        "no close training analogue (Tc = 0.375 < 0.382)")
     assert reliability.analogue_warning(0.382, 0.382) == ""
     assert reliability.analogue_warning(0.6, 0.382) == ""
 
@@ -93,8 +93,8 @@ def test_the_packaged_training_set_matches_the_analysis():
     assert 0 < training.element_counts["Sn"] < reliability.RARE_ELEMENT
     limit = reliability.tc_limit()
     assert reliability.rule_warnings(["O=[Se](C=C)C1=CC=CC=C1", "C=C"]) == [
-        f"element Se not in training; no close training analogue (Tc = 0.36 < {limit:.2f})",
-        f"2 heavy atoms; no close training analogue (Tc = 0.17 < {limit:.2f})"]
+        f"element Se not in training; no close training analogue (Tc = 0.364 < {limit:.3f})",
+        f"2 heavy atoms; no close training analogue (Tc = 0.167 < {limit:.3f})"]
 
     external = pd.read_csv(reliability.THRESHOLDS.parent / "uncertainty_external.csv")
     rows = external.head(10)

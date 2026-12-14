@@ -59,7 +59,7 @@ def tc_limit(path=TC_LIMIT):
 
 def analogue_warning(tc, limit):
     """Warning for a nearest-neighbour similarity below the limit, else ''."""
-    return f"no close training analogue (Tc = {tc:.2f} < {limit:.2f})" if tc < limit else ""
+    return f"no close training analogue (Tc = {tc:.3f} < {limit:.3f})" if tc < limit else ""
 
 
 def joined(*warnings):
