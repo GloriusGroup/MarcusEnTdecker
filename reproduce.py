@@ -17,7 +17,7 @@ Run by hand (not stages):
     uv run --extra ml python data/computational_data_scripts/quencher_ml_timing.py
     photocatalyst_curate.py <job tree>
     benchmark/literature/: predict.py, then the comparison scripts (ml extra)
-    model training: ml/README.md
+    model training and analysis: ml/README.md
 """
 
 import argparse

@@ -66,7 +66,7 @@ dev = [
 # benchmark/, reproduce.py -- is scripts, and neither package may reach into them.
 [tool.setuptools.packages.find]
 include = ["ml*", "webapp*"]
-exclude = ["ml.tests*", "ml.training*", "webapp.tests*", "webapp.deploy*"]
+exclude = ["ml.tests*", "ml.training*", "ml.analysis*", "webapp.tests*", "webapp.deploy*"]
 
 [tool.setuptools.package-data]
 "ml.data" = ["model_final.pt"]

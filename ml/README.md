@@ -13,17 +13,21 @@ training/           offline only, not in the wheel
   train.py          trains on a split, or on all data
   test_predictions.py   a checkpoint's predictions for the test set of its split
   evaluate.py       metrics from the test predictions
-  split_similarity.py   Tanimoto similarity of each test set to its training set
   hyperparameter_optimization.py   the Optuna search
   loop.py           one training or validation epoch, and the loss
+analysis/           offline only, not in the wheel
+  split_similarity.py   Tanimoto similarity of each test set to its training set
+  uncertainty.py    aleatoric and epistemic uncertainty, and the traffic light
 data/
   model_final.pt              the deployed checkpoint, a copy of results/full/model.pt
   training_dataset_full.csv   the training dataset
   splits/                     random_<seed>.csv, oos_<family>.csv and cluster_butina.csv
-results/            what training/ writes:
+results/            what training/ and analysis/ write:
   <split>[_hp-<split>][_seed<seed>]/   model.pt, test_predictions_graph.csv, test_predictions_node.csv
   full/model.pt                 the model trained on all data
+  full_seed<seed>/model.pt      the same with seeds 101, 143, 404, 666
   metrics.csv, metrics_random_splits.csv, metrics_seed_ensembles.csv, split_similarity.csv
+  uncertainty_*.csv
   hyperparameter_optimization/optuna_results.csv, optuna_results_<split>.csv
 tests/              the package's test suite
 ```
@@ -127,7 +131,9 @@ uv run --extra ml python -m ml.training.train random_42 random_101 random_143 ra
 uv run --extra ml python -m ml.training.train oos_styryl --device cuda:0
 uv run --extra ml python -m ml.training.train full --device cuda:0
 uv run --extra ml python -m ml.training.evaluate
-uv run --extra ml python -m ml.training.split_similarity
+uv run --extra ml python -m ml.analysis.split_similarity
+uv run --extra ml python -m ml.analysis.uncertainty \
+    --external benchmark/further_analysis/results/training_overlap/molecules.csv
 cp ml/results/full/model.pt ml/data/model_final.pt
 ```
 

@@ -3,7 +3,8 @@
 - `ml` never imports `webapp`.
 - Neither package imports or reads anything under `data/` or `benchmark/`; resources
   (`ml/data/model_final.pt`, `webapp/data/`) via `importlib.resources`.
-- `ml.training` (not in the wheel) is imported by nothing else in `ml` or `webapp`.
+- `ml.training` and `ml.analysis` (not in the wheel) are imported by nothing else in `ml` or
+  `webapp`.
 """
 
 from __future__ import annotations
@@ -64,7 +65,7 @@ def _ids(paths):
 ML_MODULES = _modules("ml")
 ALL_MODULES = _modules("ml", "webapp")
 RUNTIME_MODULES = [p for p in ALL_MODULES
-                   if p.relative_to(ROOT).parts[:2] != ("ml", "training")]
+                   if p.relative_to(ROOT).parts[:2] not in {("ml", "training"), ("ml", "analysis")}]
 
 
 def _tree(path):

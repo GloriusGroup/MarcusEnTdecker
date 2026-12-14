@@ -1,0 +1,7 @@
+ensemble,light,n,fraction,mae_adiabatic_energy,mae_lambda_acceptor_singlet,mae_lambda_donor_triplet
+random_42,green,2614,0.732,1.12,2.68,1.67
+random_42,yellow,856,0.24,2.16,6.45,5.02
+random_42,red,101,0.028,4.59,10.71,8.09
+oos_styryl_hp-oos_vinyl_imine_alkyne,green,290,0.266,1.31,4.78,2.7
+oos_styryl_hp-oos_vinyl_imine_alkyne,yellow,648,0.595,2.6,8.49,3.69
+oos_styryl_hp-oos_vinyl_imine_alkyne,red,151,0.139,3.84,17.69,4.72

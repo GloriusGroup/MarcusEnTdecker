@@ -1,4 +1,4 @@
-from ml.training import split_similarity
+from ml.analysis import split_similarity
 from ml.training.splits import morgan_fingerprints
 
 

@@ -4,7 +4,7 @@ Similarity of the test molecules of each split to its training molecules.
 Reads   ml/data/training_dataset_full.csv, ml/data/splits/<split>.csv
 Writes  ml/results/split_similarity.csv   one row per split
 
-    uv run --extra ml python -m ml.training.split_similarity
+    uv run --extra ml python -m ml.analysis.split_similarity
 
 Morgan fingerprints (radius 2, 2048 bits), Tanimoto similarity Tc of every test molecule to
 every training molecule (validation molecules not counted). Columns: n_test; nearest-neighbour
