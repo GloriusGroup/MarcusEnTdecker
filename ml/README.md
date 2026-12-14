@@ -2,6 +2,8 @@
 
 ```
 prediction.py       model wrapper: SMILES in, E_T and both reorganization energies out
+ensemble.py         the five full-data models as one ensemble
+reliability.py      reliability flag, warnings and nearest training molecule
 predict.py          prediction API: a pair in, a rate constant out
 cli.py              the `ent-ml` command
 model/              the graph MDN, its loss and its inference
@@ -58,10 +60,28 @@ predict([smiles, ...])          # DataFrame: triplet_energy_adiabatic, lamda_S_T
 ```
 
 ```python
+from ml.ensemble import predict
+
+predict([smiles, ...])          # the same from the ensemble, plus per target _sigma_ale,
+                                # _sigma_epi and _flag; flag, warnings, nearest_smiles,
+                                # nearest_tanimoto
+```
+
+Ensemble: `data/model_final.pt` and `results/full_seed<seed>/model.pt`, equal-weight
+mixture. Mean of the member means; sigma_ale the RMS of the member mixture SDs; sigma_epi
+the SD of the member means; `_uncertainty` = sqrt(sigma_ale² + sigma_epi²). Flag per target
+from sigma_epi: green up to `green_max`, yellow up to `yellow_max`, red above
+(`results/uncertainty_thresholds.csv`); the worst target sets `flag`. Warnings: element
+in no training molecule, in fewer than 10, heavy atoms outside the training range. Nearest
+training molecule: Tanimoto similarity, Morgan fingerprints (radius 2, 2048 bits). The
+checkpoints, the thresholds and the training set are read from the checkout, not the wheel.
+`ml.analysis.uncertainty` uses the same functions.
+
+```python
 from ml.predict import RatePredictor, photocatalyst_properties
 
 photocatalyst = photocatalyst_properties("photocatalyst_properties_calc.xlsx", 1)
-result = RatePredictor().predict(photocatalyst, quencher=Q_SMILES)
+result = RatePredictor().predict(photocatalyst, quencher=Q_SMILES)   # ensemble=True: ensemble
 
 result.dG_kcal          # driving force
 result.dG_barrier_kcal  # Marcus activation barrier
@@ -80,12 +100,16 @@ k·τ₀ reaches K_SV,crit in the exergonic limit; the constants are in `energy/
 ## Command line
 
 ```
-ent-ml predict SMILES [SMILES ...]        properties of each structure
+ent-ml predict SMILES [SMILES ...]        properties of each structure, from the ensemble:
+                                          mean, sigma_ale, sigma_epi and flag per target,
+                                          flag, warnings, nearest_smiles, nearest_tanimoto
 ent-ml predict --file quenchers.smi       one SMILES per line
        --format table|csv|json  --out predictions.csv
+       --single                           model_final.pt alone, mean and sigma_ale
 
 ent-ml rate --quencher SMILES --photocatalysts photocatalysts.xlsx
        [--photocatalyst 1] [--tau0 NS]     with tau0, also t_pc_kcal and two_gate
+       [--single]                          ensemble means, or model_final.pt alone
 
 ent-ml info                               the checkpoint and its element vocabulary
 ```

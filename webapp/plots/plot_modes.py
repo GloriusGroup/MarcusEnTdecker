@@ -41,10 +41,16 @@ def plot_mode_distribution_single(
     x_max = max(mu_mol + 4 * sigma_mol)
     x_range = np.linspace(x_min, x_max, 1000)
 
-    for i in np.argsort(pi_mol):
+    # Ensemble: the pooled components of all members, one legend entry
+    labelled = n_components <= 5
+    for k, i in enumerate(np.argsort(pi_mol)):
         color_val = (pi_mol[i] - pi_mol.min()) / (pi_mol.max() - pi_mol.min() + 1e-8)
         y = norm.pdf(x_range, mu_mol[i], sigma_mol[i]) * pi_mol[i]
-        ax.fill_between(x_range, y, alpha=0.5, color=cmap(color_val), label=f'Mode {i+1} (π = {pi_mol[i]:.2f})')
+        if labelled:
+            label = f'Mode {i+1} (π = {pi_mol[i]:.2f})'
+        else:
+            label = f'{n_components} mixture components' if k == n_components - 1 else None
+        ax.fill_between(x_range, y, alpha=0.5, color=cmap(color_val), label=label)
 
     y_combined = np.sum([norm.pdf(x_range, mu_mol[i], sigma_mol[i]) * pi_mol[i] for i in range(n_components)], axis=0)
     ax.plot(x_range, y_combined, color=fg_color, linestyle='--', linewidth=1.5, label='Combined PDF')
@@ -55,7 +61,7 @@ def plot_mode_distribution_single(
     ax.axvline(lower, color='#10b981', linestyle=':', linewidth=1)
     ax.axvline(upper, color='#10b981', linestyle=':', linewidth=1)
     y_lim = ax.get_ylim()
-    ax.fill_betweenx(y_lim, lower, upper, color='#10b981', alpha=0.15, label=f'±{uncertainty:.2f}')
+    ax.fill_betweenx(y_lim, lower, upper, color='#10b981', alpha=0.15, label=f'Total uncertainty ±{uncertainty:.2f}')
     ax.set_ylim(y_lim)
 
     ax.set_title(target_name, color=fg_color)

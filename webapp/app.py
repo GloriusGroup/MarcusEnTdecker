@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 import matplotlib
 matplotlib.use('Agg')
 
-from ml.prediction import predict
+from ml.ensemble import predict
 from webapp.smiles_utils import is_valid_smiles, canonicalize_smiles, is_single_fragment_smiles, vocabulary_error
 from webapp.plots.spin_population import visualize_density_interactive
 from webapp.plots.plot_modes import plot_mode_distribution_single
@@ -23,13 +23,13 @@ import matplotlib.pyplot as plt
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Pre-load the model before serving requests
-    print("Pre-warming PyTorch model into global cache...")
+    # Pre-load the ensemble and the training fingerprints before serving requests
+    print("Pre-warming the ensemble...")
     try:
-        from ml.prediction import predict as warmup_predict
+        from ml.ensemble import predict as warmup_predict
         # Load the cache with methane
         warmup_predict(["C"])
-        print("Model cached successfully!")
+        print("Ensemble cached successfully!")
     except Exception as e:
         print(f"Could not pre-warm model: {e}")
     yield
@@ -47,6 +47,16 @@ class PredictRequest(BaseModel):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+@app.get("/api/reliability")
+def api_reliability():
+    """Flag limits of sigma_epi per graph target (ml.reliability.TARGETS order), kcal/mol."""
+    from ml.reliability import thresholds
+
+    limits = thresholds()
+    return {"thresholds": [{"target": row.target, "green_max": float(row.green_max),
+                            "yellow_max": float(row.yellow_max)}
+                           for row in limits.itertuples()]}
 
 @app.post("/api/predict")
 def api_predict(request: PredictRequest):

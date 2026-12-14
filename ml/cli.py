@@ -5,6 +5,10 @@
                                 the two-gate verdict when the photocatalyst's tau0 is known
     ent-ml info                 loaded checkpoint and its element vocabulary
 
+Predictions from the five full-data models (ml.ensemble): mean, sigma_ale, sigma_epi and
+flag per target, then the molecule's flag, warnings and nearest training molecule.
+`--single`: ml/data/model_final.pt alone, sigma_ale only.
+
 Reads SMILES (arguments or file) and a photocatalyst table (path). Writes a table, CSV or
 JSON to stdout or `--out`.
 """
@@ -78,15 +82,23 @@ def _predict(args) -> None:
         raise ValueError("no SMILES given; pass them as arguments or with --file")
 
     with _quiet_model():
-        predicted = RatePredictor().properties(_valid(smiles))
+        predicted = RatePredictor(ensemble=not args.single).properties(_valid(smiles))
 
-    rows = [
-        {"smiles": p.smiles,
-         "E_T": p.E_T, "E_T_uncertainty": p.E_T_uncertainty,
-         "lambda_S_T": p.lambda_S_T, "lambda_S_T_uncertainty": p.lambda_S_T_uncertainty,
-         "lambda_T_S": p.lambda_T_S, "lambda_T_S_uncertainty": p.lambda_T_S_uncertainty}
-        for p in predicted
-    ]
+    targets = ("E_T", "lambda_S_T", "lambda_T_S")
+    rows = []
+    for p in predicted:
+        row = {"smiles": p.smiles}
+        for t in targets:
+            row[t] = getattr(p, t)
+            if args.single:
+                row[f"{t}_sigma_ale"] = getattr(p, f"{t}_uncertainty")
+            else:
+                row |= {f"{t}_sigma_ale": p.sigma_ale[t], f"{t}_sigma_epi": p.sigma_epi[t],
+                        f"{t}_flag": p.target_flags[t]}
+        if not args.single:
+            row |= {"flag": p.flag, "warnings": p.warnings, "nearest_smiles": p.nearest_smiles,
+                    "nearest_tanimoto": p.nearest_tanimoto}
+        rows.append(row)
     _emit(rows, args.format, args.out)
 
 
@@ -96,7 +108,7 @@ def _rate(args) -> None:
     if args.tau0 is not None:
         photocatalyst = dataclasses.replace(photocatalyst, tau0_ns=args.tau0)
     with _quiet_model():
-        result = RatePredictor().predict(photocatalyst, quencher)
+        result = RatePredictor(ensemble=not args.single).predict(photocatalyst, quencher)
     row = {"photocatalyst": result.photocatalyst,
            "quencher": result.quencher,
            "dG_kcal": result.dG_kcal,
@@ -137,6 +149,8 @@ def build_parser() -> argparse.ArgumentParser:
     shared = argparse.ArgumentParser(add_help=False)
     shared.add_argument("--format", choices=("table", "csv", "json"), default="table")
     shared.add_argument("--out", metavar="PATH", help="write here instead of to stdout")
+    shared.add_argument("--single", action="store_true",
+                        help="model_final.pt alone instead of the ensemble")
 
     predict = commands.add_parser("predict", parents=[shared],
                                   help="properties of each structure, from the model")

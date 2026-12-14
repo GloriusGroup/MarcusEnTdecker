@@ -43,19 +43,18 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm, spearmanr
 
+from ml.ensemble import combine, default_checkpoints
+from ml.reliability import LIGHTS, TrainingSet, lights
 from ml.training.evaluate import ENSEMBLE_SEEDS, decimals
-from ml.training.splits import PACKAGE_DATA, morgan_fingerprints, read_split
+from ml.training.splits import read_split
 from ml.training.test_predictions import (GRAPH_TARGETS, NODE_TARGETS, RESULTS, load_dataset,
                                           run_dir)
 
 ENSEMBLES = ["random_42", "oos_styryl_hp-oos_vinyl_imine_alkyne"]
 REFERENCE = "random_42"
-FULL_MEMBERS = [PACKAGE_DATA / "model_final.pt"] + [
-    RESULTS / f"full_seed{seed}" / "model.pt" for seed in ENSEMBLE_SEEDS]
+FULL_MEMBERS = default_checkpoints()
 
 GREEN, YELLOW = 90, 99
-LIGHTS = ("green", "yellow", "red")
-RARE_ELEMENT = 10
 
 
 def members(run):
@@ -85,17 +84,6 @@ def member_outputs(checkpoint, smiles, name, cache=None):
         path.parent.mkdir(parents=True, exist_ok=True)
         np.savez(path, **{f"{head}_{k}": v for head, d in out.items() for k, v in d.items()})
     return out
-
-
-def combine(outputs):
-    """Equal-weight mixture of the members: mean, aleatoric and epistemic SD, pooled mixture."""
-    means = np.stack([o["mean"] for o in outputs])
-    sds = np.stack([o["sd"] for o in outputs])
-    return {"mean": means.mean(axis=0), "aleatoric": np.sqrt((sds ** 2).mean(axis=0)),
-            "spread": means.std(axis=0),
-            "mu": np.concatenate([o["mu"] for o in outputs], axis=-1),
-            "sigma": np.concatenate([o["sigma"] for o in outputs], axis=-1),
-            "pi": np.concatenate([o["pi"] for o in outputs], axis=-1) / len(outputs)}
 
 
 def mixture_cdf(y, mu, sigma, pi):
@@ -131,28 +119,6 @@ def thresholds(spread):
     return pd.DataFrame({"target": GRAPH_TARGETS, "n": len(spread),
                          "green_max": np.percentile(spread, GREEN, axis=0),
                          "yellow_max": np.percentile(spread, YELLOW, axis=0)})
-
-
-def lights(spread, limits):
-    """0 green, 1 yellow, 2 red per molecule: the worst graph target."""
-    green = limits["green_max"].to_numpy()
-    yellow = limits["yellow_max"].to_numpy()
-    return ((spread > green).astype(int) + (spread > yellow).astype(int)).max(axis=1)
-
-
-def element_warnings(mol, element_counts, heavy_range):
-    """Elements in no or fewer than RARE_ELEMENT training molecules; heavy atoms out of range."""
-    warnings = []
-    for element in sorted({a.GetSymbol() for a in mol.GetAtoms()}):
-        count = element_counts.get(element, 0)
-        if count == 0:
-            warnings.append(f"element {element} not in training")
-        elif count < RARE_ELEMENT:
-            warnings.append(f"element {element} in {count} training molecules")
-    heavy = mol.GetNumHeavyAtoms()
-    if not heavy_range[0] <= heavy <= heavy_range[1]:
-        warnings.append(f"{heavy} heavy atoms")
-    return "; ".join(warnings)
 
 
 def ensemble_predictions(run, data, part, cache=None):
@@ -204,34 +170,24 @@ def analyse(data, cache=None):
 
 def external(molecules, data, limits, cache=None):
     """The full-data ensemble on external molecules."""
-    from collections import Counter
-
-    from rdkit import Chem, DataStructs
+    from rdkit import Chem
 
     smiles = molecules["smiles"].tolist()
     outputs = [member_outputs(path, smiles, f"{path.parent.name}_{path.stem}_external", cache)
                for path in FULL_MEMBERS]
     graph = combine([o["graph"] for o in outputs])
-    mols = [Chem.MolFromSmiles(s) for s in data["smiles"]]
-    element_counts = Counter(e for m in mols for e in {a.GetSymbol() for a in m.GetAtoms()})
-    heavy = [m.GetNumHeavyAtoms() for m in mols]
-    heavy_range = (min(heavy), max(heavy))
-    fps = morgan_fingerprints(data["smiles"].tolist())
+    training = TrainingSet(data["smiles"])
 
     table = molecules[["case", "compound_id", "label", "name", "smiles"]].copy()
     for i, target in enumerate(GRAPH_TARGETS):
         table[f"{target}_pred"] = graph["mean"][:, i]
         table[f"{target}_spread"] = graph["spread"][:, i]
     table["light"] = [LIGHTS[k] for k in lights(graph["spread"], limits)]
-    nn_tc, nn_smiles, warnings = [], [], []
-    for s, fp in zip(smiles, morgan_fingerprints(smiles)):
-        tc = np.array(DataStructs.BulkTanimotoSimilarity(fp, fps))
-        nn_tc.append(tc.max())
-        nn_smiles.append(data["smiles"].iloc[int(tc.argmax())])
-        warnings.append(element_warnings(Chem.MolFromSmiles(s), element_counts, heavy_range))
-    table["warnings"] = warnings
-    table["nn_tc"] = nn_tc
-    table["nn_training_smiles"] = nn_smiles
+    mols = [Chem.MolFromSmiles(s) for s in smiles]
+    neighbours = [training.nearest(mol) for mol in mols]
+    table["warnings"] = [training.warnings(mol) for mol in mols]
+    table["nn_tc"] = [tc for _, tc in neighbours]
+    table["nn_training_smiles"] = [s for s, _ in neighbours]
     return table
 
 

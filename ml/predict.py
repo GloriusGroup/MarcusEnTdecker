@@ -3,7 +3,8 @@ Python API for triplet energy transfer rates from structure.
 
     from ml.predict import RatePredictor, photocatalyst_properties
 
-    predictor = RatePredictor()
+    predictor = RatePredictor()                 # ml/data/model_final.pt
+    predictor = RatePredictor(ensemble=True)    # the five full-data models, ml.ensemble
     result = predictor.predict(photocatalyst=photocatalyst_properties(pc_table, 1),
                                quencher=Q_SMILES)
 
@@ -12,11 +13,13 @@ Python API for triplet energy transfer rates from structure.
     result.k_ent            rate constant, M-1 s-1
     result.t_pc_kcal        lifetime barrier t_PC, from the photocatalyst's tau0
     result.two_gate         dG <= 0 and dG_barrier <= t_PC; None without tau0
-    result.uncertainty      from the mixture density network
+    result.uncertainty      from the mixture density network (ensemble: aleatoric and
+                            epistemic)
 
 `ml.cli` wraps these calls as the `ent-ml` command.
 
     ml.prediction.predict(smiles)   graph -> E_T, lambda_S_T, lambda_T_S
+    ml.ensemble.predict(smiles)     the same from the ensemble, with reliability flags
     ml.energy.marcus_ent            properties -> dG, dG barrier
     ml.energy.two_gate              tau0 -> t_PC, two-gate verdict, k_-d/nu
     RatePredictor._encounter_rate   barrier -> k
@@ -73,7 +76,7 @@ class MolecularProperties:
     E_T: float
     lambda_S_T: float
     lambda_T_S: float
-    # Uncertainties: None for DFT properties.
+    # Uncertainties: None for DFT properties. Ensemble: total; single model: aleatoric.
     E_T_uncertainty: float | None = None
     lambda_S_T_uncertainty: float | None = None
     lambda_T_S_uncertainty: float | None = None
@@ -81,6 +84,14 @@ class MolecularProperties:
     source: str = "model"
     # Measured excited-state lifetime of a photocatalyst, ns; None when unknown.
     tau0_ns: float | None = None
+    # Ensemble only: per target {"E_T", "lambda_S_T", "lambda_T_S"}.
+    sigma_ale: dict[str, float] | None = None
+    sigma_epi: dict[str, float] | None = None
+    target_flags: dict[str, str] | None = None
+    flag: str | None = None
+    warnings: str | None = None
+    nearest_smiles: str | None = None
+    nearest_tanimoto: float | None = None
 
 
 #: Either a structure the model can encode, or properties already in hand.
@@ -198,19 +209,37 @@ class RatePrediction:
         return math.log10(self.k_ent) if self.k_ent > 0 else float("-inf")
 
 
+#: Prediction table column of each target, keyed by the MolecularProperties name.
+TARGET_COLUMNS = {"E_T": "triplet_energy_adiabatic", "lambda_S_T": "lamda_S_T",
+                  "lambda_T_S": "lamda_T_S"}
+
+
+def _reliability(row) -> dict:
+    """The ensemble fields of MolecularProperties from a row of ml.ensemble.predict."""
+    return {"sigma_ale": {k: float(row[f"{c}_sigma_ale"]) for k, c in TARGET_COLUMNS.items()},
+            "sigma_epi": {k: float(row[f"{c}_sigma_epi"]) for k, c in TARGET_COLUMNS.items()},
+            "target_flags": {k: row[f"{c}_flag"] for k, c in TARGET_COLUMNS.items()},
+            "flag": row["flag"], "warnings": row["warnings"],
+            "nearest_smiles": row["nearest_smiles"],
+            "nearest_tanimoto": float(row["nearest_tanimoto"])}
+
+
 class RatePredictor:
     """EnT rate constants for photocatalyst-quencher pairs.
 
     The model loads on the first prediction; properties are cached per SMILES.
+    `ensemble=True`: the five full-data models (ml.ensemble) instead of model_final.pt.
     """
 
     def __init__(
         self,
         temperature: float = DEFAULT_TEMPERATURE_K,
         k_diff: float = K_DIFF_ACETONITRILE,
+        ensemble: bool = False,
     ):
         self.temperature = temperature
         self.k_diff = k_diff
+        self.ensemble = ensemble
         self._cache: dict[str, MolecularProperties] = {}
 
     # -- properties -------------------------------------------------------------
@@ -221,7 +250,10 @@ class RatePredictor:
         missing = [s for s in dict.fromkeys(wanted) if s not in self._cache]
 
         if missing:
-            from ml.prediction import predict as _predict
+            if self.ensemble:
+                from ml.ensemble import predict as _predict
+            else:
+                from ml.prediction import predict as _predict
 
             frame = _predict(missing)
             for _, row in frame.iterrows():
@@ -234,7 +266,8 @@ class RatePredictor:
                     lambda_T_S=float(row["lamda_T_S"]),
                     lambda_T_S_uncertainty=float(row["lamda_T_S_uncertainty"]),
                     spin_density=list(row["spin_map"]),
-                    source="model",
+                    source="ensemble" if self.ensemble else "model",
+                    **(_reliability(row) if self.ensemble else {}),
                 )
 
         return [self._cache[s] for s in wanted]

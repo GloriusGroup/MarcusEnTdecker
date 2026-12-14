@@ -19,11 +19,16 @@ def stub_model(monkeypatch):
     """Answer for any structure, without loading the checkpoint."""
 
     def properties(self, smiles):
+        reliability = {} if not self.ensemble else dict(
+            sigma_ale={"E_T": 1.2, "lambda_S_T": 0.4, "lambda_T_S": 0.3},
+            sigma_epi={"E_T": 0.9, "lambda_S_T": 0.3, "lambda_T_S": 0.2},
+            target_flags={"E_T": "green", "lambda_S_T": "yellow", "lambda_T_S": "green"},
+            flag="yellow", warnings="", nearest_smiles="c1ccccc1C", nearest_tanimoto=0.5)
         for s in smiles:
             self._cache.setdefault(s, MolecularProperties(
                 smiles=s, E_T=61.0, lambda_S_T=12.0, lambda_T_S=9.0,
                 E_T_uncertainty=1.5, lambda_S_T_uncertainty=0.5,
-                lambda_T_S_uncertainty=0.4))
+                lambda_T_S_uncertainty=0.4, **reliability))
         return [self._cache[s] for s in smiles]
 
     monkeypatch.setattr(RatePredictor, "properties", properties)
@@ -43,10 +48,38 @@ def test_predict_prints_a_table(stub_model, capsys):
     cli.main(["predict", "c1ccccc1"])
 
     header, row = capsys.readouterr().out.splitlines()
-    assert header.split() == ["smiles", "E_T", "E_T_uncertainty", "lambda_S_T",
-                              "lambda_S_T_uncertainty", "lambda_T_S",
-                              "lambda_T_S_uncertainty"]
+    assert header.split() == ["smiles",
+                              "E_T", "E_T_sigma_ale", "E_T_sigma_epi", "E_T_flag",
+                              "lambda_S_T", "lambda_S_T_sigma_ale", "lambda_S_T_sigma_epi",
+                              "lambda_S_T_flag",
+                              "lambda_T_S", "lambda_T_S_sigma_ale", "lambda_T_S_sigma_epi",
+                              "lambda_T_S_flag",
+                              "flag", "warnings", "nearest_smiles", "nearest_tanimoto"]
+    assert row.split() == ["c1ccccc1", "61", "1.2", "0.9", "green", "12", "0.4", "0.3",
+                           "yellow", "9", "0.3", "0.2", "green", "yellow", "c1ccccc1C", "0.5"]
+
+
+def test_predict_single_uses_model_final_without_epistemic_sd_or_flag(stub_model, capsys):
+    cli.main(["predict", "--single", "c1ccccc1"])
+
+    header, row = capsys.readouterr().out.splitlines()
+    assert header.split() == ["smiles", "E_T", "E_T_sigma_ale", "lambda_S_T",
+                              "lambda_S_T_sigma_ale", "lambda_T_S", "lambda_T_S_sigma_ale"]
     assert row.split() == ["c1ccccc1", "61", "1.5", "12", "0.5", "9", "0.4"]
+
+
+def test_the_ensemble_is_the_default_and_single_switches_it_off(monkeypatch, capsys):
+    used = []
+
+    def properties(self, smiles):
+        used.append(self.ensemble)
+        raise ValueError("stop")
+
+    monkeypatch.setattr(RatePredictor, "properties", properties)
+    for argv in (["predict", "C"], ["predict", "--single", "C"]):
+        with pytest.raises(SystemExit):
+            cli.main(argv)
+    assert used == [True, False]
 
 
 def test_predict_csv_has_one_row_per_structure(stub_model, capsys):
@@ -61,9 +94,15 @@ def test_predict_json_carries_numbers(stub_model, capsys):
     cli.main(["predict", "c1ccccc1", "--format", "json"])
 
     rows = json.loads(capsys.readouterr().out)
-    assert rows == [{"smiles": "c1ccccc1", "E_T": 61.0, "E_T_uncertainty": 1.5,
-                     "lambda_S_T": 12.0, "lambda_S_T_uncertainty": 0.5,
-                     "lambda_T_S": 9.0, "lambda_T_S_uncertainty": 0.4}]
+    assert rows == [{"smiles": "c1ccccc1",
+                     "E_T": 61.0, "E_T_sigma_ale": 1.2, "E_T_sigma_epi": 0.9,
+                     "E_T_flag": "green",
+                     "lambda_S_T": 12.0, "lambda_S_T_sigma_ale": 0.4,
+                     "lambda_S_T_sigma_epi": 0.3, "lambda_S_T_flag": "yellow",
+                     "lambda_T_S": 9.0, "lambda_T_S_sigma_ale": 0.3,
+                     "lambda_T_S_sigma_epi": 0.2, "lambda_T_S_flag": "green",
+                     "flag": "yellow", "warnings": "", "nearest_smiles": "c1ccccc1C",
+                     "nearest_tanimoto": 0.5}]
 
 
 def test_predict_reads_a_file_and_writes_one(stub_model, tmp_path):
@@ -234,5 +273,7 @@ def test_predict_runs_the_model(capsys):
     row, = json.loads(capsys.readouterr().out)
     assert row["smiles"] == BENZOPHENONE
     assert 30.0 < row["E_T"] < 75.0
-    assert row["E_T_uncertainty"] > 0
+    assert row["E_T_sigma_ale"] > 0 and row["E_T_sigma_epi"] > 0
     assert row["lambda_S_T"] > 0 and row["lambda_T_S"] > 0
+    assert row["flag"] in {"green", "yellow", "red"} and row["warnings"] == ""
+    assert 0 < row["nearest_tanimoto"] <= 1

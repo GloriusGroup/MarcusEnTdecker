@@ -520,6 +520,47 @@
         }
         .intro-box a:hover { color: #0284c7; }
 
+        /* Reliability flags */
+        .flag-dot {
+            display: inline-block;
+            width: 0.7rem;
+            height: 0.7rem;
+            border-radius: 9999px;
+            flex-shrink: 0;
+        }
+        .flag-dot.lg { width: 1rem; height: 1rem; }
+        .flag-green { background: #5A9E78; }
+        .flag-yellow { background: #D9A43A; }
+        .flag-red { background: #B8473A; }
+        .flag-label-green { color: #5A9E78; }
+        .flag-label-yellow { color: #D9A43A; }
+        .flag-label-red { color: #B8473A; }
+        .reliability-help {
+            margin-bottom: 1rem;
+            padding: 0.6rem 0.9rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            background: var(--input-bg);
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+        .reliability-help summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .reliability-help p { margin: 0.5rem 0 0 0; }
+        .row-warning {
+            color: #B8473A;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .row-nearest {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
         /* Publications */
         .pub-banner {
             max-width: 1400px;
@@ -695,7 +736,7 @@
     <div class="intro-box">
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <p>
-            EnTdecker 2.0 predicts the triplet energy, the reorganization energies and the triplet spin populations of a molecule, each with an uncertainty, and combines them with Marcus theory to give the driving force and the barrier of triplet energy transfer from a photocatalyst.
+            EnTdecker 2.0 predicts the triplet energy, the reorganization energies and the triplet spin populations of a molecule with an ensemble of five models, each with its uncertainty and a reliability flag, and combines them with Marcus theory to give the driving force and the barrier of triplet energy transfer from a photocatalyst.
             The method is described in the <a href="#publications">publications below</a>; please read them and cite both if you use EnTdecker.
         </p>
     </div>
@@ -767,6 +808,11 @@
                 </div>
             </div>
             <div class="panel-body">
+                <details class="reliability-help">
+                    <summary>Uncertainty and reliability flags</summary>
+                    <p>Each value is the mean of five models trained on all data with different seeds. <i>σ</i><sub>ale</sub>, the aleatoric uncertainty, is the root mean square of the standard deviations of their predicted mixtures. <i>σ</i><sub>epi</sub>, the epistemic uncertainty, is the standard deviation of their means and is large where the models disagree. The ± value is the total uncertainty, (<i>σ</i><sub>ale</sub><sup>2</sup> + <i>σ</i><sub>epi</sub><sup>2</sup>)<sup>1/2</sup>.</p>
+                    <p>The flag follows from <i>σ</i><sub>epi</sub>: <span class="flag-dot flag-green"></span> green up to the 90th, <span class="flag-dot flag-yellow"></span> yellow up to the 99th and <span class="flag-dot flag-red"></span> red above the 99th percentile of <i>σ</i><sub>epi</sub> on the validation set of the random split (<span id="flag-limits">per target</span>). The least reliable of the three targets sets the flag of the molecule. Independent of the flag, a warning is shown for elements that do not occur in the training data, for elements in fewer than 10 training molecules and for molecules outside the 4 to 25 heavy atoms of the training data. The most similar training molecule (Tanimoto similarity, Morgan fingerprints) is shown for information.</p>
+                </details>
                 <div id="results-container" class="overflow-x-auto mb-4">
                     <div class="flex flex-col items-center justify-center py-12 text-[var(--text-muted)]">
                         <svg class="w-12 h-12 mb-4 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
@@ -990,6 +1036,28 @@
             return (val * FACTORS_TO_KCAL["kcal/mol"]) / FACTORS_TO_KCAL[toUnit];
         }
 
+        const FLAGS = ['green', 'yellow', 'red'];
+        // Target names of ml/results/uncertainty_thresholds.csv
+        const TARGET_LABELS = {
+            adiabatic_energy: '<i>E</i><sub>T</sub>',
+            lambda_acceptor_singlet: '<i>λ</i><sub>S<sub>0</sub>-T<sub>1</sub></sub>',
+            lambda_donor_triplet: '<i>λ</i><sub>T<sub>1</sub>-S<sub>0</sub></sub>',
+        };
+
+        async function fetchFlagLimits() {
+            try {
+                const r = await fetch('/api/reliability');
+                if (!r.ok) return;
+                const limits = (await r.json()).thresholds;
+                document.getElementById('flag-limits').innerHTML = limits.map(t =>
+                    `${TARGET_LABELS[t.target]} ${t.green_max.toFixed(2)} and ${t.yellow_max.toFixed(2)}`
+                ).join(', ') + ' kcal/mol';
+            } catch(e) {
+                console.error("Failed to fetch the flag limits", e);
+            }
+        }
+        fetchFlagLimits();
+
         function toggleKetcher() {
             const content = document.getElementById('ketcher-content');
             const icon = document.getElementById('ketcher-toggle-icon');
@@ -1183,6 +1251,14 @@
 
             const analysisGrid = `
                 <div class="px-8 pb-8 w-full">
+                   <div class="flex items-center gap-4 mb-6 pt-4">
+                       <div id="nearest-struct-${uniqueId}" class="w-[150px] h-[100px] flex items-center justify-center bg-[#ffffff] border border-[var(--border-color)] rounded shrink-0 overflow-hidden shadow-sm"></div>
+                       <div class="text-sm">
+                           <div class="font-bold text-[var(--text-heading)]">Nearest training molecule</div>
+                           <div style="word-break: break-all; font-family: ui-monospace, monospace;" class="text-[var(--text-main)]">${row.nearest_smiles}</div>
+                           <div class="text-[var(--text-muted)]">Tanimoto similarity <i>T</i><sub>c</sub> = ${row.nearest_tanimoto.toFixed(2)} (Morgan fingerprints, for information only, not part of the flag)</div>
+                       </div>
+                   </div>
                    <div class="flex justify-between items-center mb-5 flex-wrap gap-4">
                        <div class="flex items-center gap-3">
                            <div>
@@ -1205,6 +1281,7 @@
                 </div>
             `;
             containerEl.innerHTML = analysisGrid;
+            fetchStructure(row.nearest_smiles, `nearest-struct-${uniqueId}`);
 
             // Load interactive spin density
             const currentTheme = document.body.getAttribute('data-theme') || 'light';
@@ -1407,6 +1484,7 @@
                     <th class="cursor-pointer hover:text-[#0ea5e9] transition-colors py-3" onclick="handleSort('triplet_energy_adiabatic')"><i>E</i><sub>T</sub> <span class="text-xs opacity-50">(${selectedUnit})</span> ${getSortIcon('triplet_energy_adiabatic')}</th>
                     <th class="cursor-pointer hover:text-[#0ea5e9] transition-colors py-3" onclick="handleSort('lamda_S_T')"><i>λ</i><sub>S<sub>0</sub>-T<sub>1</sub></sub> <span class="text-xs opacity-50">(${selectedUnit})</span> ${getSortIcon('lamda_S_T')}</th>
                     <th class="cursor-pointer hover:text-[#0ea5e9] transition-colors py-3" onclick="handleSort('lamda_T_S')"><i>λ</i><sub>T<sub>1</sub>-S<sub>0</sub></sub> <span class="text-xs opacity-50">(${selectedUnit})</span> ${getSortIcon('lamda_T_S')}</th>
+                    <th class="cursor-pointer hover:text-[#0ea5e9] transition-colors py-3" onclick="handleSort('_flagRank')">Flag ${getSortIcon('_flagRank')}</th>
                     <th style="width: 48px;"></th>
                 </tr>
             `;
@@ -1418,9 +1496,14 @@
             const cellVal = (idx, row, key, name) => {
                 const convertedVal = convertEnergy(row[key], selectedUnit);
                 const convertedUnc = convertEnergy(row[`${key}_uncertainty`], selectedUnit);
+                const ale = convertEnergy(row[`${key}_sigma_ale`], selectedUnit);
+                const epi = convertEnergy(row[`${key}_sigma_epi`], selectedUnit);
+                const flag = row[`${key}_flag`];
                 return `
                 <div class="flex items-center gap-2 whitespace-nowrap">
-                    <span class="font-medium flex-1">${convertedVal.toFixed(2)} <span class="text-xs text-[var(--text-muted)] ml-0.5" title="Uncertainty">±${convertedUnc.toFixed(2)}</span></span>
+                    <span class="flag-dot flag-${flag}" title="${flag}: σepi = ${epi.toFixed(2)} ${selectedUnit}"></span>
+                    <span class="font-medium flex-1">${convertedVal.toFixed(2)} <span class="text-xs text-[var(--text-muted)] ml-0.5" title="Total uncertainty">±${convertedUnc.toFixed(2)}</span>
+                        <span class="block text-xs text-[var(--text-muted)] font-normal"><i>σ</i><sub>ale</sub> ${ale.toFixed(2)} · <i>σ</i><sub>epi</sub> ${epi.toFixed(2)}</span></span>
                     <button onclick="event.stopPropagation(); showModePlot(${idx}, '${key}', '${name}')" class="text-[var(--text-muted)] hover:text-[#0ea5e9] transition-colors bg-[var(--btn-ghost-bg)] p-1 rounded hover:bg-[var(--btn-ghost-hover)]" title="View mode distribution">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M9 15l3-3 4 4 5-5" /></svg>
                     </button>
@@ -1430,6 +1513,7 @@
             // Before sorting, if the original indices are not saved, save them
             results.forEach((row, originalIdx) => {
                 if(row._originalIdx === undefined) row._originalIdx = originalIdx;
+                row._flagRank = FLAGS.indexOf(row.flag);
             });
 
             // Sort logic setup (assumes window.sortState exists, otherwise defaults)
@@ -1461,10 +1545,18 @@
                     </td>
                     <td class="w-1/4">
                         <span style="word-break: break-all; font-family: ui-monospace, monospace; font-size: 0.85rem;" class="text-[var(--text-main)]">${row.smiles}</span>
+                        ${row.warnings ? `<span class="block row-warning mt-1">Warning: ${row.warnings}</span>` : ''}
+                        <span class="block row-nearest mt-1" title="Most similar training molecule (Morgan fingerprints, radius 2, 2048 bits)">Nearest training molecule: <span style="word-break: break-all; font-family: ui-monospace, monospace;">${row.nearest_smiles}</span> (<i>T</i><sub>c</sub> = ${row.nearest_tanimoto.toFixed(2)})</span>
                     </td>
                     <td>${cellVal(row._originalIdx, row, 'triplet_energy_adiabatic', 'Triplet energy (adiabatic)')}</td>
                     <td>${cellVal(row._originalIdx, row, 'lamda_S_T', 'Reorganization energy λ(S0-T1)')}</td>
                     <td>${cellVal(row._originalIdx, row, 'lamda_T_S', 'Reorganization energy λ(T1-S0)')}</td>
+                    <td>
+                        <div class="flex items-center gap-2 whitespace-nowrap" title="Least reliable of the three targets">
+                            <span class="flag-dot lg flag-${row.flag}"></span>
+                            <span class="text-sm font-semibold flag-label-${row.flag}">${row.flag}</span>
+                        </div>
+                    </td>
                     <td class="pr-6 text-right">
                         <svg id="chevron-${row._originalIdx}" class="w-5 h-5 text-[var(--text-muted)] inline-block transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                     </td>
@@ -1475,7 +1567,7 @@
                 trDetail.id = `details-row-${row._originalIdx}`;
                 trDetail.className = "hidden";
                 trDetail.innerHTML = `
-                    <td colspan="6" class="p-0 border-[var(--border-color)]">
+                    <td colspan="7" class="p-0 border-[var(--border-color)]">
                         <!-- Content injected via injectAnalysis -->
                     </td>
                 `;

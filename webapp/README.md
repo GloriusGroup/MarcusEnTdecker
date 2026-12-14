@@ -7,6 +7,13 @@ distributions and the spin-population map; for a photocatalyst of the library, t
 driving force ΔG_EnT, the asymmetric Marcus barriers and the parabolas of the pair. No
 lifetime input.
 
+Predictions come from the ensemble of the five full-data models (`ml.ensemble`): per
+target the mean, σale, σepi and a green, yellow or red flag from σepi; the molecule's flag
+(worst target), warnings (unseen or rare element, size outside the training range) and the
+nearest training molecule with its Tanimoto similarity. The Marcus analysis uses the
+ensemble means. `GET /api/reliability` serves the flag limits of
+`ml/results/uncertainty_thresholds.csv`.
+
 ## The photocatalyst library
 
 `data/photocatalysts.csv`: the screened photocatalysts (PC<n>, new ids) and the organic
@@ -33,7 +40,8 @@ of `ml.energy.marcus_ent`, which pairs them into λforward = λT1-S0(PC) + λS0-
 
 ## Layout
 
-This directory is the `webapp` package. It imports `ml` (`ml.prediction`, `ml.energy`);
+This directory is the `webapp` package. It imports `ml` (`ml.ensemble`, `ml.reliability`,
+`ml.energy`);
 `ml` never imports `webapp`.
 
 ```

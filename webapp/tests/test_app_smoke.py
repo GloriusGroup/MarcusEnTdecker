@@ -149,5 +149,38 @@ def test_one_unencodable_molecule_does_not_fail_the_batch(client, monkeypatch):
     assert only_bad.json()["results"] == [] and len(only_bad.json()["errors"]) == 1
 
 
+def test_the_flag_limits_come_from_the_thresholds_file(client):
+    from ml.reliability import thresholds
+
+    limits = client.get("/api/reliability").json()["thresholds"]
+    expected = thresholds()
+    assert [t["target"] for t in limits] == list(expected["target"])
+    assert [t["green_max"] for t in limits] == list(expected["green_max"])
+    assert [t["yellow_max"] for t in limits] == list(expected["yellow_max"])
+
+
+def test_predictions_carry_the_reliability_columns(client, monkeypatch):
+    """The ensemble table is passed through: sigma_ale, sigma_epi, flags, warnings, neighbour."""
+    import sys
+
+    import pandas as pd
+
+    row = {"smiles": "C=C", "triplet_energy_adiabatic": 63.4,
+           "triplet_energy_adiabatic_sigma_ale": 7.3, "triplet_energy_adiabatic_sigma_epi": 2.3,
+           "triplet_energy_adiabatic_flag": "yellow", "flag": "yellow",
+           "warnings": "2 heavy atoms", "nearest_smiles": "C=CC=C", "nearest_tanimoto": 0.17}
+    monkeypatch.setattr(sys.modules["webapp.app"], "predict",
+                        lambda smiles_list: pd.DataFrame([row]))
+    result, = client.post("/api/predict", json={"smiles": ["C=C"]}).json()["results"]
+    assert result == row
+
+
+def test_the_page_explains_the_flags_without_sigma_pred(client):
+    page = client.get("/").text
+    assert "Uncertainty and reliability flags" in page
+    assert "#5A9E78" in page and "#D9A43A" in page and "#B8473A" in page
+    assert "σpred" not in page and "sigma_pred" not in page
+
+
 def test_the_model_was_never_called(client, stub):
     assert stub.calls == 0, "a route ran a forward pass -- the stub was bypassed"
