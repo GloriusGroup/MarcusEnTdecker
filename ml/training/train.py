@@ -3,6 +3,7 @@ Train the graph MDN on a split or on all data.
 
 Reads   ml/data/training_dataset_full.csv, ml/data/splits/<split>.csv
         ml/results/random_<seed>/model.pt               with `full`: their best epochs
+        ml/results/hyperparameter_optimization/optuna_results_<split>.csv   with --tuned-on
 Writes  ml/results/<split>/model.pt                     the checkpoint with the lowest
                                                         validation loss
         ml/results/<split>/test_predictions_graph.csv   its test-set predictions,
@@ -11,14 +12,23 @@ Writes  ml/results/<split>/model.pt                     the checkpoint with the 
 
     uv run --extra ml python -m ml.training.train random_42 [random_101 ...] [--device cuda:0]
     uv run --extra ml python -m ml.training.train full [--device cuda:0]
+    uv run --extra ml python -m ml.training.train oos_vinyl --tuned-on oos_vinyl_imine_alkyne \
+        [--seed 101]
+    uv run --extra ml python -m ml.training.train full --seed 101
+
+--tuned-on <split>: the best trial of optuna_results_<split>.csv instead of hyperparameters.py.
+--seed <int>: instead of the split's own seed. The run folder is then
+ml/results/<split>[_hp-<tuned-on>][_seed<seed>], the seed suffix only if it differs from the
+split's own.
 
 An existing model.pt is not overwritten; the best checkpoint of a running job is
 model.pt.partial.
 
 AdamW, linear warmup then cosine schedule, early stopping on the validation loss;
 hyperparameters from hyperparameters.py. Python, numpy and torch are seeded with the split's
-seed (42 for oos_styryl and `full`); GPU runs are not bit-reproducible. `full`: all molecules,
-no early stopping, epochs = median best epoch of the five random-split runs, last epoch kept.
+seed (42 for oos_*, cluster_* and `full`); GPU runs are not bit-reproducible. `full`: all
+molecules, no early stopping, epochs = median best epoch of the five random-split runs, last
+epoch kept.
 
 Adapted from Leon Schlosser's training script.
 """
@@ -34,7 +44,7 @@ from torch.optim.lr_scheduler import CosineAnnealingLR, LinearLR, SequentialLR
 
 from ml.model.graph_mdn import GraphMDN
 from ml.model.inference import predict
-from ml.training.hyperparameters import HYPERPARAMETERS, NAME
+from ml.training.hyperparameters import HYPERPARAMETERS, NAME, tuned_hyperparameters
 from ml.training.loop import train_epoch, validate_epoch
 from ml.training.splits import OOS_SEED, RANDOM_SEEDS, read_split
 from ml.training.test_predictions import (GRAPH_TARGETS, NODE_TARGETS, load_dataset,
@@ -60,7 +70,7 @@ FULL_SEED = 42
 def split_seed(split):
     if split.startswith('random_'):
         return int(split.split('_')[1])
-    if split == 'oos_styryl':
+    if split.startswith(('oos_', 'cluster_')):
         return OOS_SEED
     if split == FULL:
         return FULL_SEED
@@ -136,7 +146,8 @@ def optimizer_and_scheduler(model, params, epochs):
     return optimizer, scheduler
 
 
-def checkpoint_dict(model, scaler, epoch, val_loss, model_config, split, seed):
+def checkpoint_dict(model, scaler, epoch, val_loss, model_config, split, seed,
+                    hyperparameters=NAME):
     return {
         'model_state_dict': model.state_dict(),
         'scaler': scaler,
@@ -145,23 +156,25 @@ def checkpoint_dict(model, scaler, epoch, val_loss, model_config, split, seed):
         'target_columns_graph': GRAPH_TARGETS,
         'target_columns_node': None,
         'model_config': model_config,
-        'hyperparameters': NAME,
+        'hyperparameters': hyperparameters,
         'split': split,
         'seed': seed,
     }
 
 
-def train(split, device, data=None, epochs=EPOCHS):
+def train(split, device, data=None, epochs=EPOCHS, tuned_on=None, seed=None):
     """Train on `split` with early stopping, then write its test predictions."""
-    params = HYPERPARAMETERS
-    out_dir = run_dir(split)
+    name, params = (NAME, HYPERPARAMETERS) if tuned_on is None else tuned_hyperparameters(tuned_on)
+    if seed is not None and seed == split_seed(split):
+        seed = None
+    out_dir = run_dir(split, tuned_on, seed)
     checkpoint_path = out_dir / 'model.pt'
     data = load_dataset() if data is None else data
 
     if checkpoint_path.exists():
         print(f"{checkpoint_path} exists; not retraining")
     else:
-        seed = split_seed(split)
+        seed = split_seed(split) if seed is None else seed
         seed_everything(seed)
         out_dir.mkdir(parents=True, exist_ok=True)
         partial_path = out_dir / 'model.pt.partial'
@@ -215,7 +228,7 @@ def train(split, device, data=None, epochs=EPOCHS):
                 no_improvement_epochs = 0
                 if epoch > epochs * 0.2:
                     torch.save(checkpoint_dict(model, scaler, epoch + 1, val_loss, model_config,
-                                               split, seed), partial_path)
+                                               split, seed, name), partial_path)
                     print(f"New best model saved with val loss: {best_val_loss:.4f} at epoch {epoch + 1}")
             else:
                 no_improvement_epochs += 1
@@ -236,7 +249,7 @@ def train(split, device, data=None, epochs=EPOCHS):
         model.eval()
         print_metrics(predict(model, test_loader, device, scaler, mode=INFERENCE_MODE))
 
-    write_test_predictions(split, device=device, data=data)
+    write_test_predictions(split, device=device, data=data, out_dir=out_dir)
     print(f"Test predictions saved to {out_dir}")
 
 
@@ -251,10 +264,10 @@ def full_epochs():
     return int(np.median(epochs))
 
 
-def train_full(device, data=None, epochs=None):
+def train_full(device, data=None, epochs=None, seed=FULL_SEED):
     """Train on every molecule for a fixed number of epochs; keep the last."""
     params = HYPERPARAMETERS
-    out_dir = run_dir(FULL)
+    out_dir = run_dir(FULL, seed=None if seed == FULL_SEED else seed)
     checkpoint_path = out_dir / 'model.pt'
     if checkpoint_path.exists():
         print(f"{checkpoint_path} exists; not retraining")
@@ -264,7 +277,7 @@ def train_full(device, data=None, epochs=None):
         raise ValueError(f"{epochs} epochs do not outlast the {WARMUP_EPOCHS}-epoch warmup")
 
     data = load_dataset() if data is None else data
-    seed_everything(FULL_SEED)
+    seed_everything(seed)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     all_idx = np.arange(len(data))
@@ -295,7 +308,7 @@ def train_full(device, data=None, epochs=None):
 
     partial_path = out_dir / 'model.pt.partial'
     torch.save(checkpoint_dict(model, scaler, epochs, float('nan'), model_config,
-                               FULL, FULL_SEED), partial_path)
+                               FULL, seed), partial_path)
     partial_path.replace(checkpoint_path)
     print(f"Saved {checkpoint_path}")
 
@@ -304,14 +317,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     parser.add_argument("splits", nargs="+", help="split names, e.g. random_101 oos_styryl, or full")
     parser.add_argument("--device", default='cuda' if torch.cuda.is_available() else 'cpu')
+    parser.add_argument("--tuned-on", metavar="SPLIT",
+                        help="hyperparameters: best trial of optuna_results_<SPLIT>.csv")
+    parser.add_argument("--seed", type=int, help="seed instead of the split's own")
     args = parser.parse_args()
+    if FULL in args.splits and args.tuned_on is not None:
+        parser.error("full is trained with the deployed hyperparameters; drop --tuned-on")
 
     data = load_dataset()
     for split in args.splits:
         if split == FULL:
-            train_full(args.device, data)
+            train_full(args.device, data, seed=FULL_SEED if args.seed is None else args.seed)
         else:
-            train(split, args.device, data)
+            train(split, args.device, data, tuned_on=args.tuned_on, seed=args.seed)
 
 
 if __name__ == "__main__":

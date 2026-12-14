@@ -10,6 +10,9 @@ Writes  ml/results/<split>/test_predictions_graph.csv   one row per test molecul
 
     uv run --extra ml python -m ml.training.test_predictions random_42 random_101 ...
 
+A seeded or retuned run (train.py --seed/--tuned-on) keeps its checkpoint and predictions in its
+own run folder; the predictions are for the test set of the underlying split.
+
 Adapted from Leon Schlosser's test-prediction and training scripts.
 """
 
@@ -30,9 +33,14 @@ NODE_TARGETS = ["spin_population"]
 ALL_TARGETS = GRAPH_TARGETS + NODE_TARGETS
 
 
-def run_dir(split):
-    """ml/results/<split>."""
-    return RESULTS / split
+def run_dir(split, tuned_on=None, seed=None):
+    """ml/results/<split>[_hp-<tuned_on>][_seed<seed>]."""
+    name = split
+    if tuned_on is not None:
+        name += f"_hp-{tuned_on}"
+    if seed is not None:
+        name += f"_seed{seed}"
+    return RESULTS / name
 
 
 def load_dataset():
@@ -43,11 +51,11 @@ def load_dataset():
     return data
 
 
-def write_test_predictions(split, device="cpu", data=None):
-    """Predict the test molecules of `split` with its checkpoint; write both CSVs."""
+def write_test_predictions(split, device="cpu", data=None, out_dir=None):
+    """Predict the test molecules of `split` with the checkpoint in `out_dir`; write both CSVs."""
     from ml.model import inference
 
-    out_dir = run_dir(split)
+    out_dir = run_dir(split) if out_dir is None else out_dir
     checkpoint_path = out_dir / "model.pt"
 
     data = load_dataset() if data is None else data

@@ -1,19 +1,18 @@
 """
 Hyperparameter optimization of the graph MDN with Optuna.
 
-Reads   ml/data/training_dataset_full.csv, ml/data/splits/random_42.csv
-Writes  ml/results/hyperparameter_optimization/optuna_results.csv   one row per trial
+Reads   ml/data/training_dataset_full.csv, ml/data/splits/<split>.csv   (default random_42)
+Writes  ml/results/hyperparameter_optimization/optuna_results.csv   one row per trial, random_42
+        ml/results/hyperparameter_optimization/optuna_results_<split>.csv   any other split
 
     uv sync --extra ml
-    uv run --extra ml python -m ml.training.hyperparameter_optimization
+    uv run --extra ml python -m ml.training.hyperparameter_optimization [<split>]
 
-Objective: lowest validation loss of a trial; median pruner. Running it overwrites
+Objective: lowest validation loss of a trial; median pruner. Running it on random_42 overwrites
 optuna_results.csv, whose trial 55 hyperparameters.py holds.
 
 Adapted from Leon Schlosser's hyperparameter-optimization script.
 """
-
-from pathlib import Path
 
 import optuna
 import torch
@@ -22,9 +21,10 @@ from torch.optim.lr_scheduler import CosineAnnealingLR, LinearLR, SequentialLR
 
 from ml.model.graph_mdn import GraphMDN
 from ml.model.inference import predict
+from ml.training.hyperparameters import optuna_results
 from ml.training.loop import train_epoch, validate_epoch
 from ml.training.splits import read_split
-from ml.training.test_predictions import RESULTS, load_dataset
+from ml.training.test_predictions import load_dataset
 from ml.utils.molecule_dataset import create_dataloaders
 
 # ------------------------------CONFIG------------------------------
@@ -34,13 +34,10 @@ DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
 BATCH_SIZE = 32
 SPLIT = 'random_42'
 
-save_path = RESULTS / 'hyperparameter_optimization'
-
 GRAPH_TARGETS = ['adiabatic_energy', 'lambda_acceptor_singlet', 'lambda_donor_triplet']
 NODE_TARGETS = ['spin_population']
 
 data = load_dataset()
-train_idx, val_idx, test_idx = read_split(SPLIT)
 
 smiles = data['smiles'].values
 graph_targets = data[GRAPH_TARGETS].values
@@ -174,8 +171,11 @@ def objective(trial):
 if __name__ == "__main__":
     import argparse
 
-    argparse.ArgumentParser(description=__doc__.splitlines()[1]).parse_args()
-    print(f"Starting Optuna Optimization on {DEVICE}")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    parser.add_argument("split", nargs="?", default=SPLIT, help="split to tune on, e.g. oos_vinyl")
+    args = parser.parse_args()
+    train_idx, val_idx, test_idx = read_split(args.split)
+    print(f"Starting Optuna Optimization on {DEVICE} on split {args.split}")
 
     # Create study
     study = optuna.create_study(direction='minimize', pruner=optuna.pruners.MedianPruner())
@@ -193,7 +193,7 @@ if __name__ == "__main__":
 
     # Save results to CSV
     df = study.trials_dataframe()
-    results_path = Path(save_path) / 'optuna_results.csv'
+    results_path = optuna_results(args.split)
     results_path.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(results_path, index=False, lineterminator="\n")
     print(f"\nResults saved to {results_path}")
