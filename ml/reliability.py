@@ -7,9 +7,11 @@ nearest training molecule.
 Light per graph target: green <= p90, yellow <= p99, red above, of the spread of the
 random_42 ensemble on its validation set (ml/results/uncertainty_thresholds.csv, written by
 ml.analysis.uncertainty); a molecule's light is its worst target. Warnings: an element in no
-training molecule, in fewer than 10, a heavy-atom count outside the training range.
-Nearest training molecule: largest Tanimoto similarity, Morgan fingerprints (radius 2,
-2048 bits). Training set: ml/data/training_dataset_full.csv, read on first use.
+training molecule, in fewer than 10, a heavy-atom count outside the training range, a Tanimoto
+similarity to the nearest training molecule below the limit in
+ml/results/uncertainty_tc_limit.csv (p10 of the random_42 validation molecules to their
+training set). Nearest training molecule: largest Tanimoto similarity, Morgan fingerprints
+(radius 2, 2048 bits). Training set: ml/data/training_dataset_full.csv, read on first use.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from pathlib import Path
 import numpy as np
 
 THRESHOLDS = Path(str(ir.files("ml"))) / "results" / "uncertainty_thresholds.csv"
+TC_LIMIT = THRESHOLDS.parent / "uncertainty_tc_limit.csv"
 TRAINING = Path(str(ir.files("ml.data").joinpath("training_dataset_full.csv")))
 
 #: Thresholds file names of the graph targets, in model output order.
@@ -45,6 +48,22 @@ def target_lights(spread, limits):
     green = limits["green_max"].to_numpy()
     yellow = limits["yellow_max"].to_numpy()
     return (spread > green).astype(int) + (spread > yellow).astype(int)
+
+
+def tc_limit(path=TC_LIMIT):
+    """Tanimoto similarity below which a molecule has no close training analogue."""
+    import pandas as pd
+
+    return float(pd.read_csv(path)["tc_limit"].iloc[0])
+
+
+def analogue_warning(tc, limit):
+    """Warning for a nearest-neighbour similarity below the limit, else ''."""
+    return f"no close training analogue (Tc = {tc:.2f} < {limit:.2f})" if tc < limit else ""
+
+
+def joined(*warnings):
+    return "; ".join(w for w in warnings if w)
 
 
 def lights(spread, limits):
@@ -118,12 +137,24 @@ def training_set() -> TrainingSet:
     return _training
 
 
-def rule_warnings(smiles):
-    """Warnings per SMILES, '' when none."""
+def assess(smiles, limit=None):
+    """Warnings ('' when none) and (nearest training SMILES, Tanimoto similarity) per SMILES."""
     from rdkit import Chem
 
     training = training_set()
-    return [training.warnings(Chem.MolFromSmiles(s)) for s in smiles]
+    limit = tc_limit() if limit is None else limit
+    warnings, neighbours = [], []
+    for s in smiles:
+        mol = Chem.MolFromSmiles(s)
+        neighbour = training.nearest(mol)
+        warnings.append(joined(training.warnings(mol), analogue_warning(neighbour[1], limit)))
+        neighbours.append(neighbour)
+    return warnings, neighbours
+
+
+def rule_warnings(smiles):
+    """Warnings per SMILES, '' when none."""
+    return assess(smiles)[0]
 
 
 def nearest(smiles):

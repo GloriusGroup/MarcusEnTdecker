@@ -72,9 +72,11 @@ mixture. Mean of the member means; sigma_ale the RMS of the member mixture SDs; 
 the SD of the member means; `_uncertainty` = sqrt(sigma_ale² + sigma_epi²). Flag per target
 from sigma_epi: green up to `green_max`, yellow up to `yellow_max`, red above
 (`results/uncertainty_thresholds.csv`); the worst target sets `flag`. Warnings: element
-in no training molecule, in fewer than 10, heavy atoms outside the training range. Nearest
-training molecule: Tanimoto similarity, Morgan fingerprints (radius 2, 2048 bits). The
-checkpoints, the thresholds and the training set are read from the checkout, not the wheel.
+in no training molecule, in fewer than 10, heavy atoms outside the training range, no close
+training analogue (Tanimoto similarity to the nearest training molecule below
+`results/uncertainty_tc_limit.csv`). Nearest training molecule: Tanimoto similarity, Morgan
+fingerprints (radius 2, 2048 bits). The checkpoints, the limits and the training set are read
+from the checkout, not the wheel.
 `ml.analysis.uncertainty` uses the same functions.
 
 ```python

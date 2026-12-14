@@ -30,6 +30,30 @@ def test_the_committed_thresholds_cover_the_three_targets():
     assert (limits["green_max"] < limits["yellow_max"]).all()
 
 
+def test_the_tc_limit_is_read_from_the_file(tmp_path):
+    path = tmp_path / "uncertainty_tc_limit.csv"
+    path.write_text("split,part,n,percentile,tc_limit\nrandom_42,validation,10,10,0.5\n",
+                    encoding="utf-8")
+    assert reliability.tc_limit(path) == 0.5
+    assert 0 < reliability.tc_limit() < 1
+
+
+def test_the_analogue_warning_fires_below_the_limit_only():
+    assert reliability.analogue_warning(0.31, 0.382) == (
+        "no close training analogue (Tc = 0.31 < 0.38)")
+    assert reliability.analogue_warning(0.382, 0.382) == ""
+    assert reliability.analogue_warning(0.6, 0.382) == ""
+
+
+def test_assess_joins_the_element_and_the_analogue_warnings():
+    warnings, neighbours = reliability.assess(["O=[Se](C=C)C1=CC=CC=C1", "C=C"], limit=0.5)
+    assert warnings[0].startswith("element Se not in training; no close training analogue")
+    assert warnings[1].startswith("2 heavy atoms; no close training analogue")
+    warnings, _ = reliability.assess(["O=[Se](C=C)C1=CC=CC=C1", "C=C"], limit=0.1)
+    assert warnings == ["element Se not in training", "2 heavy atoms"]
+    assert all(0 <= tc <= 1 for _, tc in neighbours)
+
+
 def test_lights_per_target_and_the_worst_target(limits_file):
     limits = reliability.thresholds(limits_file)
     spread = np.array([[0.5, 1.0, 1.0],     # all green
@@ -67,11 +91,15 @@ def test_the_packaged_training_set_matches_the_analysis():
     assert training.heavy_range == (4, 25)
     assert "Se" not in training.element_counts
     assert 0 < training.element_counts["Sn"] < reliability.RARE_ELEMENT
+    limit = reliability.tc_limit()
     assert reliability.rule_warnings(["O=[Se](C=C)C1=CC=CC=C1", "C=C"]) == [
-        "element Se not in training", "2 heavy atoms"]
+        f"element Se not in training; no close training analogue (Tc = 0.36 < {limit:.2f})",
+        f"2 heavy atoms; no close training analogue (Tc = 0.17 < {limit:.2f})"]
 
     external = pd.read_csv(reliability.THRESHOLDS.parent / "uncertainty_external.csv")
     rows = external.head(10)
     neighbours = reliability.nearest(rows["smiles"].tolist())
     assert [s for s, _ in neighbours] == rows["nn_training_smiles"].tolist()
     assert np.allclose([tc for _, tc in neighbours], rows["nn_tc"], atol=0.005)
+    assert reliability.rule_warnings(external["smiles"].tolist()) == (
+        external["warnings"].fillna("").tolist())

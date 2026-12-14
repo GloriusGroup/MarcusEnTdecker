@@ -121,7 +121,7 @@ class Ensemble:
     def predict(self, smiles: Iterable[str], nearest: bool = False):
         """The table of ml.prediction.predict with the ensemble, plus the reliability columns."""
         from ml.prediction import frame
-        from ml.reliability import LIGHTS, rule_warnings, target_lights, thresholds
+        from ml.reliability import LIGHTS, assess, target_lights, thresholds
 
         smiles = list(smiles)
         out = self.outputs(smiles)
@@ -134,11 +134,8 @@ class Ensemble:
             table[f"{name}_sigma_epi"] = graph["spread"][:, i]
             table[f"{name}_flag"] = [LIGHTS[k] for k in flags[:, i]]
         table["flag"] = [LIGHTS[k] for k in flags.max(axis=1)]
-        table["warnings"] = rule_warnings(smiles)
+        table["warnings"], neighbours = assess(smiles)
         if nearest:
-            from ml.reliability import nearest as nearest_training
-
-            neighbours = nearest_training(smiles)
             table["nearest_smiles"] = [s for s, _ in neighbours]
             table["nearest_tanimoto"] = [tc for _, tc in neighbours]
         return table

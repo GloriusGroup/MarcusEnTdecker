@@ -51,13 +51,15 @@ def health():
 
 @app.get("/api/reliability")
 def api_reliability():
-    """Flag limits of sigma_epi per graph target (ml.reliability.TARGETS order), kcal/mol."""
-    from ml.reliability import thresholds
+    """Flag limits of sigma_epi per graph target (ml.reliability.TARGETS order), kcal/mol, and
+    the Tanimoto limit of the analogue warning."""
+    from ml.reliability import tc_limit, thresholds
 
     limits = thresholds()
     return {"thresholds": [{"target": row.target, "green_max": float(row.green_max),
                             "yellow_max": float(row.yellow_max)}
-                           for row in limits.itertuples()]}
+                           for row in limits.itertuples()],
+            "tc_limit": tc_limit()}
 
 @app.post("/api/predict")
 def api_predict(request: PredictRequest):

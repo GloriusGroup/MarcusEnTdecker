@@ -63,13 +63,16 @@ def test_the_default_ensemble_reports_both_uncertainties_and_the_flags():
         assert np.allclose(table[f"{column}_uncertainty"], total)
         assert set(table[f"{column}_flag"]) <= {"green", "yellow", "red"}
     assert table["nearest_tanimoto"].between(0, 1).all()
-    assert (table["warnings"] == "").all()
+    # benzene: Tc 0.27 to its nearest training molecule
+    assert table["warnings"].iloc[0].startswith("no close training analogue")
+    assert (table["warnings"].iloc[1:] == "").all()
 
 
-def test_the_nearest_training_molecule_is_opt_in():
-    table = ensemble.predict(SMILES)
+def test_the_nearest_training_molecule_is_opt_in_but_its_warning_is_not():
+    table = ensemble.predict(SMILES + ["CN=[N+]=[N-]"])
     assert "nearest_smiles" not in table and "nearest_tanimoto" not in table
-    assert "warnings" in table and "flag" in table
+    assert "flag" in table
+    assert table["warnings"].iloc[-1].startswith("no close training analogue (Tc = ")
 
 
 def test_rate_predictor_can_use_the_ensemble():

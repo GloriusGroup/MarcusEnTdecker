@@ -10,13 +10,13 @@ quenchers,Q8,Q8,benzophenone O-(isopropoxycarbonyl) oxime,CC(OC(O/N=C(C1=CC=CC=C
 quenchers,Q9,Q9,3-methyl-2-phenylthiophene,CC1=C(C2=CC=CC=C2)SC=C1,58.0,0.25,18.52,0.41,15.28,0.36,green,,0.429,Cc1ccsc1-c1cccc(N[C@H](C)C(N)=O)c1
 quenchers,Q10,Q10,diphenyl disulfide,C1(SSC2=CC=CC=C2)=CC=CC=C1,73.61,0.42,28.36,2.92,17.94,1.1,green,,0.391,Cc1ccccc1Sc1ccccc1
 quenchers,Q11,Q11,dibenzyl disulfide,C1(CSSCC2=CC=CC=C2)=CC=CC=C1,79.63,2.37,24.61,5.93,18.78,5.31,yellow,,0.462,O=C(SCc1ccccc1)c1ccccc1
-quenchers,Q12,Q12,"1,2-dihydro-1,2-benzazaborinine",C12=CC=CC=C1C=CBN2,54.62,1.65,17.14,1.67,13.89,0.68,yellow,,0.364,C1=Cc2ccccc21 
+quenchers,Q12,Q12,"1,2-dihydro-1,2-benzazaborinine",C12=CC=CC=C1C=CBN2,54.62,1.65,17.14,1.67,13.89,0.68,yellow,no close training analogue (Tc = 0.36 < 0.38),0.364,C1=Cc2ccccc21 
 quenchers,Q13,Q13,N-methylmaleimide,O=C1C=CC(N1C)=O,56.99,0.42,19.63,0.36,14.8,0.18,green,,0.45,CC(C)(C)N1C(=O)C=CC1=O
 quenchers,Q14,Q14,butyl methacrylate,CC(C(OCCCC)=O)=C,53.98,0.17,94.63,1.22,30.07,0.57,green,,0.586,C=C(C)C(=O)OCCOCCOCC
 quenchers,Q15,Q15,indene,C12=CC=CC=C1C=CC2,62.21,0.32,17.52,0.2,14.73,0.33,green,,1.0,C1=Cc2ccccc2C1
 quenchers,Q16,Q16,5-methylpyridin-2(1H)-one,O=C1NC=C(C)C=C1,56.25,0.48,11.03,0.24,9.73,0.25,green,,0.5,O=c1ccc(F)c[nH]1
 quenchers,Q17,Q17,dibenzyl diselenide,C1(C[Se][Se]CC2=CC=CC=C2)=CC=CC=C1,81.01,0.59,16.54,1.57,12.95,2.27,green,element Se not in training,0.45,CCc1ccccc1
-quenchers,Q18,Q18,"5,5-dimethyl-3-phenyl-4,5-dihydro-1,2,4-oxadiazole",CC1(C)NC(C2=CC=CC=C2)=NO1,53.67,1.12,22.01,0.52,17.62,0.48,green,,0.375,C[C@]1(O)ON=C(c2ccccc2)[C@@H]1c1ccccc1 
+quenchers,Q18,Q18,"5,5-dimethyl-3-phenyl-4,5-dihydro-1,2,4-oxadiazole",CC1(C)NC(C2=CC=CC=C2)=NO1,53.67,1.12,22.01,0.52,17.62,0.48,green,no close training analogue (Tc = 0.38 < 0.38),0.375,C[C@]1(O)ON=C(c2ccccc2)[C@@H]1c1ccccc1 
 quenchers,Q19,Q19,benzophenone O-[(benzylsulfanyl)carbonyl] oxime,O=C(SCC1=CC=CC=C1)O/N=C(C2=CC=CC=C2)\C3=CC=CC=C3,49.4,1.25,58.28,1.17,36.78,2.36,yellow,,0.543,O=C(SCc1ccccc1)c1ccccc1
 quenchers,Q20,Q20,naphthalene,C12=CC=CC=C1C=CC=C2,61.01,0.08,12.1,0.06,10.53,0.07,green,,0.571,O=c1ccc2ccccc2cc1
 quenchers,Q21,Q21,ethyl 3-phenylpropiolate,CCOC(=O)C#Cc1ccccc1,68.29,0.11,13.29,0.1,10.02,0.1,green,,1.0,CCOC(=O)C#Cc1ccccc1
@@ -27,9 +27,9 @@ quenchers,Q25,Q25,2-bromobenzo[b]thiophene,BrC1=CC2=CC=CC=C2S1,60.65,0.72,37.75,
 quenchers,Q26,Q26,2-bromobenzofuran,BrC1=CC2=CC=CC=C2O1,59.43,0.92,41.43,1.36,21.73,0.29,green,,0.452,O=[S@](O)c1cc2ccccc2o1
 quenchers,Q27,Q27,"2,5-dibromothiophene",BrC1=CC=C(Br)S1,59.62,0.42,36.28,0.52,15.91,0.35,green,,0.588,Fc1ccc(Br)s1 
 quenchers,Q28,Q28,2-benzoylthiazole,O=C(C1=CC=CC=C1)C2=NC=CS2,58.23,0.45,15.16,0.28,8.97,0.22,green,,0.6,O=C(c1nccs1)c1ccccc1Br
-quenchers,Q29,Q29,"4,4-dimethyl-3-phenylisoxazol-5(4H)-one",O=C1C(C)(C)C(C2=CC=CC=C2)=NO1,60.92,1.09,24.91,1.58,19.13,1.04,green,,0.366,C[C@]1(O)ON=C(c2ccccc2)[C@@H]1c1ccccc1 
+quenchers,Q29,Q29,"4,4-dimethyl-3-phenylisoxazol-5(4H)-one",O=C1C(C)(C)C(C2=CC=CC=C2)=NO1,60.92,1.09,24.91,1.58,19.13,1.04,green,no close training analogue (Tc = 0.37 < 0.38),0.366,C[C@]1(O)ON=C(c2ccccc2)[C@@H]1c1ccccc1 
 quenchers,Q30,Q30,(E)-stilbene,C1(/C=C/C2=CC=CC=C2)=CC=CC=C1,44.22,0.52,64.1,2.95,18.47,0.65,yellow,,0.688,Br/C=C/c1ccccc1 
-quenchers,Q31,Q31,"6-phenyl-5-oxa-6-azaspiro[2.4]heptane-4,7-dione",O=C1N(C2=CC=CC=C2)OC(C13CC3)=O,77.12,1.17,17.65,3.61,12.53,1.93,yellow,,0.333,O=C1CCN(c2ccccc2)CC1 
+quenchers,Q31,Q31,"6-phenyl-5-oxa-6-azaspiro[2.4]heptane-4,7-dione",O=C1N(C2=CC=CC=C2)OC(C13CC3)=O,77.12,1.17,17.65,3.61,12.53,1.93,yellow,no close training analogue (Tc = 0.33 < 0.38),0.333,O=C1CCN(c2ccccc2)CC1 
 quenchers,Q32,Q32,1-(thiobenzoyl)pyrrolidine,S=C(N1CCCC1)C2=CC=CC=C2,54.05,0.68,35.46,0.54,14.99,0.34,green,,0.607,Cc1ccc(C(=S)N2CCCCCC2)cc1
 quenchers,Q33,Q33,N-methyl-N-phenylpropanethioamide,S=C(N(C1=CC=CC=C1)C)CC,60.21,0.76,30.14,0.44,10.93,1.74,green,,0.515,CN(C(=S)NCc1ccccc1)c1ccccc1 
 quenchers,Q34,Q34,"(Z)-3,4-dihydronaphthalen-1(2H)-one O-methyl oxime",CO/N=C1CCCC2=CC=CC=C2/1,46.31,0.35,69.66,1.14,36.91,0.79,green,,0.45,N/C(S)=N\N=C1/CCCCc2ccccc21
@@ -43,27 +43,27 @@ quenchers,Q41,Q41,alpha-methylstyrene,C=C(C)C1=CC=CC=C1,51.82,0.23,89.66,1.87,26
 quenchers,Q42,Q42,2-benzoylfuran,O=C(C1=CC=CC=C1)C2=CC=CO2,59.38,0.3,11.89,0.25,7.36,0.25,green,,0.517,O=C(CCC(=O)c1ccco1)c1ccco1
 quenchers,Q43,Q43,2-acetyl-4-methylthiophene,O=C(C)C1=CC(C)=CS1,58.79,0.36,13.39,0.15,8.96,0.16,green,,0.516,COC(=O)c1csc(C(C)=O)c1
 quenchers,Q44,Q44,2-acetylpyridine,CC(C1=NC=CC=C1)=O,66.61,0.76,10.31,0.2,14.96,0.72,green,,0.621,CC(=O)CC(=O)c1ccccn1 
-quenchers,Q45,Q45,phenyl vinyl selenoxide,O=[Se](C=C)C1=CC=CC=C1,77.74,3.14,33.24,14.28,11.44,2.39,red,element Se not in training,0.364,O=c1cccccc1
+quenchers,Q45,Q45,phenyl vinyl selenoxide,O=[Se](C=C)C1=CC=CC=C1,77.74,3.14,33.24,14.28,11.44,2.39,red,element Se not in training; no close training analogue (Tc = 0.36 < 0.38),0.364,O=c1cccccc1
 quenchers,Q46,Q46,"2,2-dimethyl-3-phenyl-2H-azirine",CC1(C)C(C2=CC=CC=C2)=N1,61.37,1.35,25.04,4.21,19.44,1.75,yellow,,0.407,C[C@]12C=CC=C[C@]1(C)C(c1ccccc1)=C2c1ccccc1 
 quenchers,Q47,Q47,methyl quinoline-8-carboxylate,O=C(C1=CC=CC2=CC=CN=C21)OC,61.52,0.42,12.67,0.42,10.21,0.04,green,,0.658,COC(=O)c1cc(Br)cc2cccnc12
 quenchers,Q48,Q48,cyclohex-2-en-1-one,O=C1C=CCCC1,65.98,0.83,13.65,2.35,10.05,1.4,green,,0.842,O=C1C=CCCCC1
-Paton,P1,Paton-1,ethene,C=C,63.37,2.26,69.11,5.82,32.78,1.78,yellow,2 heavy atoms,0.167,C=CC=C
+Paton,P1,Paton-1,ethene,C=C,63.37,2.26,69.11,5.82,32.78,1.78,yellow,2 heavy atoms; no close training analogue (Tc = 0.17 < 0.38),0.167,C=CC=C
 Paton,P2-E,(E)-Paton-2,(E)-stilbene,c1ccc(/C=C/c2ccccc2)cc1,44.22,0.52,64.1,2.95,18.47,0.65,yellow,,0.688,Br/C=C/c1ccccc1 
 Paton,P2-Z,(Z)-Paton-2,(Z)-stilbene,c1ccc(/C=C\c2ccccc2)cc1,39.38,0.55,59.82,0.58,31.72,0.26,green,,0.688,Br/C=C/c1ccccc1 
 Paton,P3,Paton-3,"1,1-dichloroethene",C=C(Cl)Cl,57.14,0.79,84.33,0.83,35.81,0.69,green,,0.556,C=C(F)Cl
 Paton,P4,Paton-4,tetramethylethene,CC(C)=C(C)C,56.64,0.37,89.17,2.66,36.88,1.74,green,,0.444,CC(C)=C(C)Br
 Paton,P5,Paton-5,cyclohexene,C1=CCCCC1,65.3,0.78,78.91,1.46,30.45,0.42,green,,0.889,C1=C\CCCCCC/1
 Paton,P6,Paton-6,cyclopentene,C1=CCCC1,68.57,1.38,63.56,2.49,26.58,1.05,yellow,,0.7,C1=C\CCCCCC/1
-Paton,P7,Paton-7,norbornene,C1=CC2CCC1C2,68.53,0.63,45.6,4.92,23.14,0.38,yellow,,0.333,O[C@@H]1C[C@H]2C=C[C@@H]1C2
+Paton,P7,Paton-7,norbornene,C1=CC2CCC1C2,68.53,0.63,45.6,4.92,23.14,0.38,yellow,no close training analogue (Tc = 0.33 < 0.38),0.333,O[C@@H]1C[C@H]2C=C[C@@H]1C2
 Paton,P8,Paton-8,styrene,C=Cc1ccccc1,52.57,0.52,91.65,2.22,24.3,0.83,green,,0.524,C=C/C=C/c1ccccc1
 Paton,P9,Paton-9,indene,C1=Cc2ccccc2C1,62.21,0.32,17.52,0.2,14.73,0.33,green,,1.0,C1=Cc2ccccc2C1
 Paton,P10,Paton-10,(E)-beta-methylstyrene,C/C=C/c1ccccc1,50.61,0.6,82.93,1.06,23.68,0.44,green,,0.55,Br/C=C/c1ccccc1 
 Paton,P11,Paton-11,(Z)-beta-methylstyrene,C/C=C\c1ccccc1,48.56,0.71,80.13,1.09,28.87,0.84,green,,0.55,Br/C=C/c1ccccc1 
-Paton,P12,Paton-12,isoprene,C=CC(C)=C,53.12,0.86,37.54,19.46,18.01,2.9,red,,0.333,C=C/C(C)=C/CC=C(C)C
+Paton,P12,Paton-12,isoprene,C=CC(C)=C,53.12,0.86,37.54,19.46,18.01,2.9,red,no close training analogue (Tc = 0.33 < 0.38),0.333,C=C/C(C)=C/CC=C(C)C
 Paton,P13,Paton-13,cyclohex-2-en-1-one,O=C1C=CCCC1,65.98,0.83,13.65,2.35,10.05,1.4,green,,0.842,O=C1C=CCCCC1
 Paton,P14,Paton-14,diphenylacetylene,c1ccc(C#Cc2ccccc2)cc1,67.19,0.41,14.44,0.26,11.46,0.43,green,,0.55,OC(C#Cc1ccccc1)C#Cc1ccccc1
-Paton,P15,Paton-15,(E)-dimethyldiazene,C/N=N/C,47.6,2.99,52.19,6.53,37.11,4.81,yellow,,0.2,C/N=C(\C)NC
-Paton,P16,Paton-16,benzene,c1ccccc1,81.44,3.67,38.1,9.49,17.42,1.84,red,,0.273,N[n+]1ccccc1
+Paton,P15,Paton-15,(E)-dimethyldiazene,C/N=N/C,47.6,2.99,52.19,6.53,37.11,4.81,yellow,no close training analogue (Tc = 0.20 < 0.38),0.2,C/N=C(\C)NC
+Paton,P16,Paton-16,benzene,c1ccccc1,81.44,3.67,38.1,9.49,17.42,1.84,red,no close training analogue (Tc = 0.27 < 0.38),0.273,N[n+]1ccccc1
 Paton,P17,Paton-17,naphthalene,c1ccc2ccccc2c1,61.01,0.08,12.1,0.06,10.53,0.07,green,,0.571,O=c1ccc2ccccc2cc1
 Paton,P18,Paton-18,azulene,c1ccc2cccc2cc1,30.41,2.36,8.72,0.66,7.82,1.37,yellow,,0.5,Cc1cc(-c2ccccc2)cc(C)c2cccc1-2
 Paton,P19,Paton-19,biphenyl,c1ccc(-c2ccccc2)cc1,69.35,0.25,15.94,0.36,16.61,0.33,green,,0.5,Nc1cc2cccccc-2c1
@@ -78,7 +78,7 @@ Ma,benzofquinoline,benzofquinoline,benzo[f]quinoline,c1ccc2c(c1)ccc1ncccc12,61.9
 Ma,47phenanthroline,47phenanthroline,"4,7-phenanthroline",c1cnc2ccc3ncccc3c2c1,62.59,0.44,13.16,0.21,11.89,0.54,green,,0.625,Clc1ccc2ncccc2c1Cl
 Ma,a,Ma-a,tert-butyl 1H-indole-1-carboxylate (N-Boc indole),CC(C)(C)OC(=O)n1ccc2ccccc21,67.86,0.36,19.76,1.42,12.24,0.16,green,,0.6,CC(C)(C)OC(=O)n1ccc2c(Br)cccc21 
 Ma,b,Ma-b,benzofuran,c1ccc2occc2c1,70.69,0.13,17.81,1.61,11.21,0.24,green,,0.462,c1cnc2occc2c1
-Ma,c,Ma-c,thiophene,c1ccsc1,69.13,0.77,31.32,0.24,13.82,0.25,green,,0.312,S=c1ccscc1
+Ma,c,Ma-c,thiophene,c1ccsc1,69.13,0.77,31.32,0.24,13.82,0.25,green,no close training analogue (Tc = 0.31 < 0.38),0.312,S=c1ccscc1
 Ma,d,Ma-d,iodobenzene,Ic1ccccc1,67.98,1.71,66.92,4.38,27.38,3.03,yellow,,0.4,Sc1cccc(I)c1
 Ma,e,Ma-e,cyclobutanone,O=C1CCC1,75.68,0.22,31.39,0.38,12.01,0.33,green,,0.727,O=C1CCCCC(=O)CCCC1
 Ma,f,Ma-f,benzyl methyl ether (Bn-O-Me),COCc1ccccc1,81.5,0.19,32.49,0.83,11.85,0.14,green,,0.517,COCCNCCOCc1ccccc1
@@ -86,7 +86,7 @@ Ma,g,Ma-g,N-methylbenzamide (Bz-NH-Me),CNC(=O)c1ccccc1,76.54,0.17,17.34,0.73,11.
 Ma,h,Ma-h,N-methyl-4-methylbenzenesulfonamide (Ts-NH-Me),Cc1ccc(S(=O)(=O)NC)cc1,78.6,0.22,45.25,0.72,11.25,0.17,green,,0.533,CCOc1ccc(S(=O)(=O)NC)cc1
 Ma,i,Ma-i,N-methylbut-2-ynamide,CC#CC(=O)NC,82.94,0.67,47.3,2.58,22.37,1.46,green,,0.45,CC#CC(=O)O
 Ma,j,Ma-j,methyl (E)-but-2-enoate (methyl crotonate),C/C=C/C(=O)OC,56.42,0.49,82.58,0.83,27.01,0.79,green,,0.632,COC(=O)/C=C/C=C/C(=O)OC 
-Ma,k,Ma-k,N-methylethenesulfonamide (ethenyl sulfonamide),C=CS(=O)(=O)NC,58.43,0.62,89.38,1.75,35.83,0.24,green,,0.292,C=CS(=O)(=O)C1CC1
+Ma,k,Ma-k,N-methylethenesulfonamide (ethenyl sulfonamide),C=CS(=O)(=O)NC,58.43,0.62,89.38,1.75,35.83,0.24,green,no close training analogue (Tc = 0.29 < 0.38),0.292,C=CS(=O)(=O)C1CC1
 Ma,l,Ma-l,naphthalene,c1ccc2ccccc2c1,61.01,0.08,12.1,0.06,10.53,0.07,green,,0.571,O=c1ccc2ccccc2cc1
 Ma,anthracene,anthracene,anthracene,c1ccc2cc3ccccc3cc2c1,40.47,0.17,9.84,0.15,8.38,0.19,green,,0.562,c1ccc2nc3ccccc3cc2c1
 Ma,phenanthrene,phenanthrene,phenanthrene,c1ccc2c(c1)ccc1ccccc12,61.77,0.34,12.83,0.22,10.99,0.24,green,,0.5,Oc1c(F)ccc2ccccc12
@@ -94,8 +94,8 @@ Maseras,1E,(E)-Maseras-1,"ethyl (E)-3-(4,4,5,5-tetramethyl-1,3,2-dioxaborolan-2-
 Maseras,1Z,(Z)-Maseras-1,"ethyl (Z)-3-(4,4,5,5-tetramethyl-1,3,2-dioxaborolan-2-yl)but-2-enoate",C/C(=C\C(=O)OCC)B1OC(C)(C)C(C)(C)O1,47.52,0.46,63.37,1.88,30.53,1.66,green,,0.471,CCOC(=O)/C=C(\C)Br 
 Maseras,2E,(E)-Maseras-2,ethyl (E)-3-phenylbut-2-enoate,C/C(=C\C(=O)OCC)c1ccccc1,45.17,0.41,60.64,0.78,27.0,0.27,green,,0.525,CCOC(=O)/C=C(/Sc1ccccc1)C(=O)OCC
 Maseras,2Z,(Z)-Maseras-2,ethyl (Z)-3-phenylbut-2-enoate,C/C(=C/C(=O)OCC)c1ccccc1,44.55,0.21,60.42,1.0,37.18,1.29,green,,0.525,CCOC(=O)/C=C(/Sc1ccccc1)C(=O)OCC
-Maseras,3E,(E)-Maseras-3,"4,4,5,5-tetramethyl-2-[(E)-2-phenylprop-1-en-1-yl]-1,3,2-dioxaborolane",C/C(=C\B1OC(C)(C)C(C)(C)O1)c1ccccc1,46.25,0.6,60.14,1.54,29.96,1.29,green,,0.381,COc1ccccc1/C=C/B1OC(C)(C)C(C)(C)O1
-Maseras,3Z,(Z)-Maseras-3,"4,4,5,5-tetramethyl-2-[(Z)-2-phenylprop-1-en-1-yl]-1,3,2-dioxaborolane",C/C(=C/B1OC(C)(C)C(C)(C)O1)c1ccccc1,45.19,0.26,60.8,1.05,37.51,0.39,green,,0.381,COc1ccccc1/C=C/B1OC(C)(C)C(C)(C)O1
+Maseras,3E,(E)-Maseras-3,"4,4,5,5-tetramethyl-2-[(E)-2-phenylprop-1-en-1-yl]-1,3,2-dioxaborolane",C/C(=C\B1OC(C)(C)C(C)(C)O1)c1ccccc1,46.25,0.6,60.14,1.54,29.96,1.29,green,no close training analogue (Tc = 0.38 < 0.38),0.381,COc1ccccc1/C=C/B1OC(C)(C)C(C)(C)O1
+Maseras,3Z,(Z)-Maseras-3,"4,4,5,5-tetramethyl-2-[(Z)-2-phenylprop-1-en-1-yl]-1,3,2-dioxaborolane",C/C(=C/B1OC(C)(C)C(C)(C)O1)c1ccccc1,45.19,0.26,60.8,1.05,37.51,0.39,green,no close training analogue (Tc = 0.38 < 0.38),0.381,COc1ccccc1/C=C/B1OC(C)(C)C(C)(C)O1
 Maseras,4E,(E)-Maseras-4,ethyl (E)-3-(naphthalen-2-yl)but-2-enoate,C/C(=C\C(=O)OCC)c1ccc2ccccc2c1,47.79,0.74,56.16,4.25,20.27,0.93,yellow,,0.5,CCOC(=O)Oc1ccc2ccccc2c1 
 Maseras,4Z,(Z)-Maseras-4,ethyl (Z)-3-(naphthalen-2-yl)but-2-enoate,C/C(=C/C(=O)OCC)c1ccc2ccccc2c1,44.54,0.35,58.4,1.43,28.42,1.23,green,,0.5,CCOC(=O)Oc1ccc2ccccc2c1 
 Maseras,PC_TX,TXT,TX,O=C1c2ccccc2Sc2ccccc21,66.1,2.15,6.09,0.5,4.65,0.28,yellow,,0.545,c1ccc2c(c1)sc1c3ccccc3sc21
@@ -146,19 +146,19 @@ Leonori,S12,Leonori-S12,ethyl (E)-3-(adamantan-1-yl)but-2-enoate,CCOC(=O)/C=C(\C
 Bach,7a,Bach-7a,"N,N-dibenzylbuta-2,3-dienamide",C=C=CC(=O)N(Cc1ccccc1)Cc1ccccc1,53.43,6.1,58.79,9.39,42.06,4.12,red,,0.415,CC[C@H](N)C(=O)N(CC)Cc1ccccc1
 Bach,7b,Bach-7b,"N,N-bis(3-chlorobenzyl)buta-2,3-dienamide",C=C=CC(=O)N(Cc1cccc(Cl)c1)Cc1cccc(Cl)c1,51.87,4.77,55.8,8.8,50.28,3.3,red,,0.452,C=C(Cl)CCCc1cccc(Cl)c1
 Bach,7c,Bach-7c,"N,N-bis(4-fluorobenzyl)buta-2,3-dienamide",C=C=CC(=O)N(Cc1ccc(F)cc1)Cc1ccc(F)cc1,51.53,4.66,60.29,11.45,50.08,2.04,red,,0.396,O=C(c1ncc[nH]1)N(CCO)Cc1ccc(F)cc1
-Bach,7d,Bach-7d,"N,N-bis(3,5-dimethylbenzyl)buta-2,3-dienamide",C=C=CC(=O)N(Cc1cc(C)cc(C)c1)Cc1cc(C)cc(C)c1,55.27,6.89,57.52,11.47,42.22,5.99,red,,0.368,Cc1cc(N)cc(CN(C)C)c1
+Bach,7d,Bach-7d,"N,N-bis(3,5-dimethylbenzyl)buta-2,3-dienamide",C=C=CC(=O)N(Cc1cc(C)cc(C)c1)Cc1cc(C)cc(C)c1,55.27,6.89,57.52,11.47,42.22,5.99,red,no close training analogue (Tc = 0.37 < 0.38),0.368,Cc1cc(N)cc(CN(C)C)c1
 Bach,7f,Bach-7f,"N-benzyl-N-methylbuta-2,3-dienamide",C=C=CC(=O)N(C)Cc1ccccc1,48.28,2.51,65.5,6.58,46.74,1.95,yellow,,0.5,CN(Cc1ccccc1)C(=O)CCN
 Bach,7g,Bach-7g,"N-(4-fluorobenzyl)-N-methylbuta-2,3-dienamide",C=C=CC(=O)N(C)Cc1ccc(F)cc1,49.38,2.92,65.0,8.82,49.46,3.49,red,,0.488,CN(Cc1ccc(F)cc1)C(=O)C1CCC1
 Bach,7h,Bach-7h,"N-methyl-N-(naphthalen-2-ylmethyl)buta-2,3-dienamide",C=C=CC(=O)N(C)Cc1ccc2ccccc2c1,60.53,0.19,12.26,0.12,11.16,0.3,green,,0.422,CC(=O)NCc1ccc2ccccc2c1
-Bach,7i,Bach-7i,"N-(4-bromobenzyl)-N-methylbuta-2,3-dienamide",C=C=CC(=O)N(C)Cc1ccc(Br)cc1,50.47,3.46,59.54,8.12,44.73,3.33,red,,0.38,CN(Cc1cnn(C)c1)C(=O)c1ccc(Br)cc1
+Bach,7i,Bach-7i,"N-(4-bromobenzyl)-N-methylbuta-2,3-dienamide",C=C=CC(=O)N(C)Cc1ccc(Br)cc1,50.47,3.46,59.54,8.12,44.73,3.33,red,no close training analogue (Tc = 0.38 < 0.38),0.38,CN(Cc1cnn(C)c1)C(=O)c1ccc(Br)cc1
 Bach,7j,Bach-7j,"N-benzyl-N-(tert-butyl)buta-2,3-dienamide",C=C=CC(=O)N(Cc1ccccc1)C(C)(C)C,53.85,6.86,49.85,7.96,39.27,3.07,red,,0.444,COCC(C)(C)N(Cc1ccccc1)C(C)=O
 Bach,7k,Bach-7k,"N-benzyl-N-isopropylbuta-2,3-dienamide",C=C=CC(=O)N(Cc1ccccc1)C(C)C,52.08,5.67,53.33,4.8,39.42,4.26,red,,0.5,CC(C)N(Cc1ccccc1)C(=O)c1ccncc1
-Bach,7l,Bach-7l,"N-benzyl-N-[(trimethylsilyl)methyl]buta-2,3-dienamide",C=C=CC(=O)N(Cc1ccccc1)C[Si](C)(C)C,52.41,5.76,58.26,7.84,39.26,5.32,red,,0.375,CC[C@H](N)C(=O)N(CC)Cc1ccccc1
+Bach,7l,Bach-7l,"N-benzyl-N-[(trimethylsilyl)methyl]buta-2,3-dienamide",C=C=CC(=O)N(Cc1ccccc1)C[Si](C)(C)C,52.41,5.76,58.26,7.84,39.26,5.32,red,no close training analogue (Tc = 0.38 < 0.38),0.375,CC[C@H](N)C(=O)N(CC)Cc1ccccc1
 Bach,7m,Bach-7m,"N-benzyl-N-[2-(benzyloxy)ethyl]buta-2,3-dienamide",C=C=CC(=O)N(Cc1ccccc1)CCOCc1ccccc1,52.69,4.54,58.18,7.87,49.84,3.61,red,,0.405,OCCOCc1ccccc1 
 Bach,7n,Bach-7n,"N-allyl-N-phenylbuta-2,3-dienamide",C=C=CC(=O)N(CC=C)c1ccccc1,52.59,3.39,29.13,2.45,26.71,2.08,red,,0.513,C=CCN(C(=S)c1ccccc1)c1ccccc1
 Bach,11,Bach-11,"N,N-dibenzyl-5,5-dimethylhexa-2,3-dienamide (racemic allene)",CC(C)(C)C=C=CC(=O)N(Cc1ccccc1)Cc1ccccc1,47.28,1.12,63.45,4.21,43.99,3.46,yellow,,0.4,CC[C@H](N)C(=O)N(CC)Cc1ccccc1
-Bach,13b,Bach-13b,"N-benzhydryl-N-methylbuta-2,3-dienamide",C=C=CC(=O)N(C)C(c1ccccc1)c1ccccc1,47.62,2.84,58.12,7.02,45.37,2.81,yellow,,0.372,C[C@H](c1ccccc1)N(C)C(=O)Nc1ccccc1
-Bach,13c,Bach-13c,"N,N-diisopropylbuta-2,3-dienamide",C=C=CC(=O)N(C(C)C)C(C)C,51.74,3.9,51.24,3.6,33.64,4.34,red,,0.294,CC(C)N(C(=O)c1ccc(O)cc1)C(C)C
-Bach,13d,Bach-13d,"N,N-dicyclohexylbuta-2,3-dienamide",C=C=CC(=O)N(C1CCCCC1)C1CCCCC1,53.36,4.32,47.7,6.2,34.25,6.0,red,,0.317,C[C@H](O)CN(CC(=O)O)C1CCCCC1
+Bach,13b,Bach-13b,"N-benzhydryl-N-methylbuta-2,3-dienamide",C=C=CC(=O)N(C)C(c1ccccc1)c1ccccc1,47.62,2.84,58.12,7.02,45.37,2.81,yellow,no close training analogue (Tc = 0.37 < 0.38),0.372,C[C@H](c1ccccc1)N(C)C(=O)Nc1ccccc1
+Bach,13c,Bach-13c,"N,N-diisopropylbuta-2,3-dienamide",C=C=CC(=O)N(C(C)C)C(C)C,51.74,3.9,51.24,3.6,33.64,4.34,red,no close training analogue (Tc = 0.29 < 0.38),0.294,CC(C)N(C(=O)c1ccc(O)cc1)C(C)C
+Bach,13d,Bach-13d,"N,N-dicyclohexylbuta-2,3-dienamide",C=C=CC(=O)N(C1CCCCC1)C1CCCCC1,53.36,4.32,47.7,6.2,34.25,6.0,red,no close training analogue (Tc = 0.32 < 0.38),0.317,C[C@H](O)CN(CC(=O)O)C1CCCCC1
 Bach,PC_XT,XT,XT,O=c1c2ccccc2oc2ccccc12,74.03,1.12,6.57,0.27,4.55,0.32,green,,0.607,O=c1c2ccccc2oc2c1ccc1ccccc12
 Bach,PC_TXT,TXT,TXT,O=c1c2ccccc2sc2ccccc12,66.1,2.15,6.09,0.5,4.65,0.28,yellow,,0.545,c1ccc2c(c1)sc1c3ccccc3sc21

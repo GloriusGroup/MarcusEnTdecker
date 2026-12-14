@@ -9,11 +9,13 @@ lifetime input.
 
 Predictions come from the ensemble of the five full-data models (`ml.ensemble`): per
 target the mean, σale, σepi and a green, yellow or red flag from σepi; the molecule's flag
-(worst target) and warnings (unseen or rare element, size outside the training range);
+(worst target) and warnings (unseen or rare element, size outside the training range, no
+close training analogue);
 optionally (`"nearest": true` in the request, a checkbox on the page) the nearest training
 molecule with its Tanimoto similarity. The Marcus analysis uses the
 ensemble means. `GET /api/reliability` serves the flag limits of
-`ml/results/uncertainty_thresholds.csv`.
+`ml/results/uncertainty_thresholds.csv` and the Tanimoto limit of
+`ml/results/uncertainty_tc_limit.csv`.
 
 ## The photocatalyst library
 

@@ -824,7 +824,7 @@
                 <details class="reliability-help">
                     <summary>Uncertainty and reliability flags</summary>
                     <p>Each value is the mean of five models trained on all data with different seeds. <i>σ</i><sub>ale</sub>, the aleatoric uncertainty, is the root mean square of the standard deviations of their predicted mixtures. <i>σ</i><sub>epi</sub>, the epistemic uncertainty, is the standard deviation of their means and is large where the models disagree. The total uncertainty is <i>σ</i><sub>total</sub> = (<i>σ</i><sub>ale</sub><sup>2</sup> + <i>σ</i><sub>epi</sub><sup>2</sup>)<sup>1/2</sup>.</p>
-                    <p>The flag follows from <i>σ</i><sub>epi</sub>: <span class="flag-dot flag-green"></span> green up to the 90th, <span class="flag-dot flag-yellow"></span> yellow up to the 99th and <span class="flag-dot flag-red"></span> red above the 99th percentile of <i>σ</i><sub>epi</sub> on the validation set of the random split (<span id="flag-limits">per target</span>). The least reliable of the three targets sets the flag of the molecule. Independent of the flag, a warning is shown for elements that do not occur in the training data, for elements in fewer than 10 training molecules and for molecules outside the 4 to 25 heavy atoms of the training data. With "Show most similar training molecule" ticked, the most similar training molecule and its Tanimoto similarity <i>T</i><sub>c</sub> (Morgan fingerprints) are shown below each molecule, for information only.</p>
+                    <p>The flag follows from <i>σ</i><sub>epi</sub>: <span class="flag-dot flag-green"></span> green up to the 90th, <span class="flag-dot flag-yellow"></span> yellow up to the 99th and <span class="flag-dot flag-red"></span> red above the 99th percentile of <i>σ</i><sub>epi</sub> on the validation set of the random split (<span id="flag-limits">per target</span>). The least reliable of the three targets sets the flag of the molecule. Independent of the flag, a warning is shown for elements that do not occur in the training data, for elements in fewer than 10 training molecules and for molecules outside the 4 to 25 heavy atoms of the training data. A warning "no close training analogue" is shown when the Tanimoto similarity <i>T</i><sub>c</sub> to the most similar training molecule is below <span id="tc-limit">the 10th percentile of the validation molecules of the random split</span>. With "Show most similar training molecule" ticked, the most similar training molecule and its Tanimoto similarity <i>T</i><sub>c</sub> (Morgan fingerprints) are shown below each molecule, for information only.</p>
                 </details>
                 <div id="results-container" class="overflow-x-auto mb-4">
                     <div class="flex flex-col items-center justify-center py-12 text-[var(--text-muted)]">
@@ -1061,10 +1061,12 @@
             try {
                 const r = await fetch('/api/reliability');
                 if (!r.ok) return;
-                const limits = (await r.json()).thresholds;
-                document.getElementById('flag-limits').innerHTML = limits.map(t =>
+                const body = await r.json();
+                document.getElementById('flag-limits').innerHTML = body.thresholds.map(t =>
                     `${TARGET_LABELS[t.target]} ${t.green_max.toFixed(2)} and ${t.yellow_max.toFixed(2)}`
                 ).join(', ') + ' kcal/mol';
+                document.getElementById('tc-limit').innerHTML =
+                    `${body.tc_limit.toFixed(2)}, the 10th percentile of the validation molecules of the random split`;
             } catch(e) {
                 console.error("Failed to fetch the flag limits", e);
             }

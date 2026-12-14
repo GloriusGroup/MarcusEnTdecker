@@ -159,6 +159,12 @@ def test_the_flag_limits_come_from_the_thresholds_file(client):
     assert [t["yellow_max"] for t in limits] == list(expected["yellow_max"])
 
 
+def test_the_tc_limit_comes_from_its_file(client):
+    from ml.reliability import tc_limit
+
+    assert client.get("/api/reliability").json()["tc_limit"] == tc_limit()
+
+
 def test_predictions_carry_the_reliability_columns(client, monkeypatch):
     """The ensemble table is passed through: sigma_ale, sigma_epi, flags, warnings, neighbour."""
     import sys
@@ -189,6 +195,7 @@ def test_the_page_explains_the_flags_without_sigma_pred(client):
     assert "#5A9E78" in page and "#D9A43A" in page and "#B8473A" in page
     assert "σpred" not in page and "sigma_pred" not in page
     assert 'id="nearest-check"' in page and 'id="nearest-check" checked' not in page
+    assert "no close training analogue" in page
 
 
 def test_the_model_was_never_called(client, stub):

@@ -15,6 +15,9 @@ Writes  ml/results/uncertainty_calibration.csv   per ensemble, model (ensemble, 
                                                  the most and least certain decile
         ml/results/uncertainty_thresholds.csv    per graph target: green and yellow limits of
                                                  the spread
+        ml/results/uncertainty_tc_limit.csv      p10 of the Tanimoto similarity of the
+                                                 random_42 validation molecules to their
+                                                 training set
         ml/results/uncertainty_lights.csv        per ensemble and light: n, fraction, MAE per
                                                  graph target
         ml/results/uncertainty_external.csv      with --external: per molecule, the full-data
@@ -29,8 +32,9 @@ SD of the five member means. Total: equal-weight mixture of the five members; co
 CDF F, |F(y) - 0.5| <= Phi(k) - 0.5; deciles of the total SD, closed on both sides. Lights from
 the random_42 ensemble on its validation set: green <= p90, yellow <= p99, red above, per
 graph target; a molecule's light is its worst. Warnings: an element in no training molecule,
-in fewer than 10, a heavy-atom count outside the training range. nn_tc: largest Tanimoto
-similarity to a training molecule (Morgan, radius 2, 2048 bits). Spin population: pooled over
+in fewer than 10, a heavy-atom count outside the training range, nn_tc below the stored Tc
+limit. nn_tc: largest Tanimoto similarity to a training molecule (Morgan, radius 2,
+2048 bits). Spin population: pooled over
 all test atoms, in uncertainty_calibration.csv only. single: the seed-42 member alone, its
 mixture SD as the aleatoric and total SD, no epistemic SD. Rounding: kcal/mol 2 decimals,
 unitless 3.
@@ -44,7 +48,7 @@ import pandas as pd
 from scipy.stats import norm, spearmanr
 
 from ml.ensemble import combine, default_checkpoints
-from ml.reliability import LIGHTS, TrainingSet, lights
+from ml.reliability import LIGHTS, TrainingSet, analogue_warning, joined, lights
 from ml.training.evaluate import ENSEMBLE_SEEDS, decimals
 from ml.training.splits import read_split
 from ml.training.test_predictions import (GRAPH_TARGETS, NODE_TARGETS, RESULTS, load_dataset,
@@ -55,6 +59,7 @@ REFERENCE = "random_42"
 FULL_MEMBERS = default_checkpoints()
 
 GREEN, YELLOW = 90, 99
+TC_PERCENTILE = 10
 
 
 def members(run):
@@ -168,8 +173,21 @@ def analyse(data, cache=None):
             "uncertainty_lights.csv": pd.DataFrame(light_rows)}, limits
 
 
-def external(molecules, data, limits, cache=None):
-    """The full-data ensemble on external molecules."""
+def tc_limit(data):
+    """p10 of the nearest-neighbour Tanimoto similarity of the random_42 validation molecules
+    to the random_42 training set."""
+    from rdkit import Chem
+
+    train_idx, val_idx, _ = read_split(REFERENCE)
+    training = TrainingSet(data["smiles"].iloc[train_idx])
+    tc = [training.nearest(Chem.MolFromSmiles(s))[1] for s in data["smiles"].iloc[val_idx]]
+    return pd.DataFrame({"split": [REFERENCE], "part": ["validation"], "n": [len(tc)],
+                         "percentile": [TC_PERCENTILE],
+                         "tc_limit": [np.percentile(tc, TC_PERCENTILE)]})
+
+
+def external(molecules, data, limits, tc_min, cache=None):
+    """The full-data ensemble on external molecules; tc_min: the Tc limit as stored."""
     from rdkit import Chem
 
     smiles = molecules["smiles"].tolist()
@@ -185,7 +203,8 @@ def external(molecules, data, limits, cache=None):
     table["light"] = [LIGHTS[k] for k in lights(graph["spread"], limits)]
     mols = [Chem.MolFromSmiles(s) for s in smiles]
     neighbours = [training.nearest(mol) for mol in mols]
-    table["warnings"] = [training.warnings(mol) for mol in mols]
+    table["warnings"] = [joined(training.warnings(mol), analogue_warning(tc, tc_min))
+                         for mol, (_, tc) in zip(mols, neighbours)]
     table["nn_tc"] = [tc for _, tc in neighbours]
     table["nn_training_smiles"] = [s for s, _ in neighbours]
     return table
@@ -203,7 +222,8 @@ def rounded(table):
             table.loc[rows, energies] = table.loc[rows, energies].round(decimals(target))
     else:
         table[energies] = table[energies].round(2)
-    unitless = [c for c in table.columns if c.startswith(("rho", "within", "fraction", "nn_tc"))]
+    unitless = [c for c in table.columns
+                if c.startswith(("rho", "within", "fraction", "nn_tc", "tc_limit"))]
     table[unitless] = table[unitless].round(3)
     return table
 
@@ -216,9 +236,11 @@ def main():
 
     data = load_dataset()
     tables, limits = analyse(data, args.cache)
+    tables["uncertainty_tc_limit.csv"] = tc_limit(data)
     if args.external is not None:
+        tc_min = float(rounded(tables["uncertainty_tc_limit.csv"])["tc_limit"].iloc[0])
         tables["uncertainty_external.csv"] = external(pd.read_csv(args.external), data, limits,
-                                                      args.cache)
+                                                      tc_min, args.cache)
     for file, table in tables.items():
         rounded(table).to_csv(RESULTS / file, index=False, lineterminator="\n")
         print(f"wrote {file} ({len(table)} rows)")
