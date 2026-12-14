@@ -13,17 +13,18 @@ training/           offline only, not in the wheel
   train.py          trains on a split, or on all data
   test_predictions.py   a checkpoint's predictions for the test set of its split
   evaluate.py       metrics from the test predictions
+  split_similarity.py   Tanimoto similarity of each test set to its training set
   hyperparameter_optimization.py   the Optuna search
   loop.py           one training or validation epoch, and the loss
 data/
   model_final.pt              the deployed checkpoint, a copy of results/full/model.pt
   training_dataset_full.csv   the training dataset
-  splits/                     random_<seed>.csv and oos_styryl.csv
+  splits/                     random_<seed>.csv, oos_<family>.csv and cluster_butina.csv
 results/            what training/ writes:
-  random_<seed>/, oos_styryl/   model.pt, test_predictions_graph.csv, test_predictions_node.csv
+  <split>[_hp-<split>][_seed<seed>]/   model.pt, test_predictions_graph.csv, test_predictions_node.csv
   full/model.pt                 the model trained on all data
-  metrics.csv, metrics_random_splits.csv
-  hyperparameter_optimization/optuna_results.csv
+  metrics.csv, metrics_random_splits.csv, metrics_seed_ensembles.csv, split_similarity.csv
+  hyperparameter_optimization/optuna_results.csv, optuna_results_<split>.csv
 tests/              the package's test suite
 ```
 
@@ -117,7 +118,7 @@ Eyring rate of the barrier is returned as `k_eyring`.
 ## Training
 
 `ml/data/training_dataset_full.csv` is the training dataset. The model is validated on five
-random splits and one out-of-sample split, with the same settings and hyperparameters;
+random splits, four out-of-sample family splits and a cluster split, with the same settings;
 `model_final.pt` is trained on all data.
 
 ```
@@ -126,15 +127,25 @@ uv run --extra ml python -m ml.training.train random_42 random_101 random_143 ra
 uv run --extra ml python -m ml.training.train oos_styryl --device cuda:0
 uv run --extra ml python -m ml.training.train full --device cuda:0
 uv run --extra ml python -m ml.training.evaluate
+uv run --extra ml python -m ml.training.split_similarity
 cp ml/results/full/model.pt ml/data/model_final.pt
+```
+
+Family and cluster splits are trained with hyperparameters searched on that split
+(`--tuned-on`), each split model also with seeds 101, 143, 404 and 666 (`--seed`):
+
+```
+uv run --extra ml python -m ml.training.hyperparameter_optimization oos_vinyl_imine_alkyne
+uv run --extra ml python -m ml.training.train oos_vinyl_imine_alkyne --tuned-on oos_vinyl_imine_alkyne --seed 101
 ```
 
 `train.py` writes `ml/results/<split>/model.pt` (lowest validation loss) and its test
 predictions; with `full` it trains on every molecule for the median best epoch of the five
 random-split runs and keeps the last epoch. An existing `model.pt` is not overwritten (only
 the test predictions are rewritten); move it away to retrain. `test_predictions.py` rewrites
-the test predictions of a split. `evaluate.py` writes `ml/results/metrics.csv` (per split and
-target) and `metrics_random_splits.csv` (mean and SD over the random splits).
+the test predictions of a split. `evaluate.py` writes `ml/results/metrics.csv` (per run folder
+and target), `metrics_random_splits.csv` (mean and SD over the random splits) and
+`metrics_seed_ensembles.csv` (mean and SD over the five seeds of a run).
 
 Test predictions: `test_predictions_graph.csv`, one row per test molecule (`idx`, `smiles`,
 and `<target>_target`, `_pred`, `_uncertainty` per graph target); `test_predictions_node.csv`,
@@ -148,12 +159,17 @@ returns positional train, validation and test indices.
 |---|---|---|
 | `random_<seed>`, seeds 42, 101, 143, 404, 666 | 10 %, by `train_test_split` | 80 : 10 |
 | `oos_styryl` | every molecule matching the SMARTS `c1ccc(cc1)C=C` | 80 : 20 of the rest, shuffled with seed 42 |
+| `oos_vinyl` | `[a][CX3]=[CX3]` | as `oos_styryl` |
+| `oos_vinyl_imine` | `[a][CX3]=[CX3,NX2]` | as `oos_styryl` |
+| `oos_vinyl_imine_alkyne` | `[a][CX3]=[CX3,NX2]` or `[a]C#C` | as `oos_styryl` |
+| `cluster_butina` | whole Butina clusters (Morgan r = 2, 2048 bits, Tanimoto ≥ 0.3), ≥ 10 % | ≥ 10 % val, rest train; clusters shuffled with seed 42 |
 
-Both procedures are Leon's own; the styryl split is the out-of-sample split of his thesis.
+The random and styryl procedures are Leon's own; the styryl split is the out-of-sample split
+of his thesis.
 
 `training/hyperparameter_optimization.py` is the Optuna search; its results are in
 `results/hyperparameter_optimization/`, and `hyperparameters.py` holds trial 55 (lowest
-validation loss).
+validation loss). The search on another split writes `optuna_results_<split>.csv`.
 
 ## Credit and origin
 
@@ -177,5 +193,5 @@ hyperparameter-optimization scripts were adapted from Leon Schlosser's research 
 to use this package's dataset and splits.
 
 The models in `results/` and `model_final.pt` were trained in this repository with
-trial 55.
+trial 55, the `_hp-<split>` runs with the best trial of `optuna_results_<split>.csv`.
 `results/hyperparameter_optimization/optuna_results.csv` is the search's output, unchanged.
