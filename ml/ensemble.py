@@ -22,8 +22,8 @@ and mixture SD s_i:
     sigma_tot  = sqrt(sigma_ale^2 + sigma_epi^2)     `<target>_uncertainty`
 
 Added columns per graph target: `<target>_sigma_ale`, `_sigma_epi`, `_flag` (green, yellow,
-red; ml.reliability); then `flag` (the worst target), `warnings`, `nearest_smiles`,
-`nearest_tanimoto`.
+red; ml.reliability); then `flag` (the worst target) and `warnings`; with `nearest=True` also
+`nearest_smiles` and `nearest_tanimoto`.
 """
 
 from __future__ import annotations
@@ -118,10 +118,10 @@ class Ensemble:
                 results.append(predict(model, loader, self.device, scaler))
         return {head: combine([_member(r[head]) for r in results]) for head in ("graph", "node")}
 
-    def predict(self, smiles: Iterable[str]):
+    def predict(self, smiles: Iterable[str], nearest: bool = False):
         """The table of ml.prediction.predict with the ensemble, plus the reliability columns."""
         from ml.prediction import frame
-        from ml.reliability import LIGHTS, nearest, rule_warnings, target_lights, thresholds
+        from ml.reliability import LIGHTS, rule_warnings, target_lights, thresholds
 
         smiles = list(smiles)
         out = self.outputs(smiles)
@@ -135,9 +135,12 @@ class Ensemble:
             table[f"{name}_flag"] = [LIGHTS[k] for k in flags[:, i]]
         table["flag"] = [LIGHTS[k] for k in flags.max(axis=1)]
         table["warnings"] = rule_warnings(smiles)
-        neighbours = nearest(smiles)
-        table["nearest_smiles"] = [s for s, _ in neighbours]
-        table["nearest_tanimoto"] = [tc for _, tc in neighbours]
+        if nearest:
+            from ml.reliability import nearest as nearest_training
+
+            neighbours = nearest_training(smiles)
+            table["nearest_smiles"] = [s for s, _ in neighbours]
+            table["nearest_tanimoto"] = [tc for _, tc in neighbours]
         return table
 
 
@@ -146,12 +149,12 @@ _default_lock = threading.Lock()
 
 
 def predict(smiles: Iterable[str], checkpoints: Iterable[str | Path] | None = None,
-            device: str = "cpu"):
+            device: str = "cpu", nearest: bool = False):
     """Predict with the ensemble; the default (full-data) ensemble is cached."""
     global _default
     if checkpoints is not None:
-        return Ensemble(checkpoints, device).predict(smiles)
+        return Ensemble(checkpoints, device).predict(smiles, nearest=nearest)
     with _default_lock:
         if _default is None:
             _default = Ensemble(device=device)
-    return _default.predict(smiles)
+    return _default.predict(smiles, nearest=nearest)

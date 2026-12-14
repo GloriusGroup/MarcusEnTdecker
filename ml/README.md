@@ -63,8 +63,8 @@ predict([smiles, ...])          # DataFrame: triplet_energy_adiabatic, lamda_S_T
 from ml.ensemble import predict
 
 predict([smiles, ...])          # the same from the ensemble, plus per target _sigma_ale,
-                                # _sigma_epi and _flag; flag, warnings, nearest_smiles,
-                                # nearest_tanimoto
+                                # _sigma_epi and _flag; flag and warnings
+predict([...], nearest=True)    # also nearest_smiles, nearest_tanimoto
 ```
 
 Ensemble: `data/model_final.pt` and `results/full_seed<seed>/model.pt`, equal-weight
@@ -102,7 +102,8 @@ k·τ₀ reaches K_SV,crit in the exergonic limit; the constants are in `energy/
 ```
 ent-ml predict SMILES [SMILES ...]        properties of each structure, from the ensemble:
                                           mean, sigma_ale, sigma_epi and flag per target,
-                                          flag, warnings, nearest_smiles, nearest_tanimoto
+                                          flag, warnings
+       --nearest                          also nearest_smiles, nearest_tanimoto
 ent-ml predict --file quenchers.smi       one SMILES per line
        --format table|csv|json  --out predictions.csv
        --single                           model_final.pt alone, mean and sigma_ale

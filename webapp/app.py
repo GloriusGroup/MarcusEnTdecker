@@ -43,6 +43,7 @@ if static_dir.exists():
 
 class PredictRequest(BaseModel):
     smiles: List[str]
+    nearest: bool = False
 
 @app.get("/health")
 def health():
@@ -93,7 +94,7 @@ def api_predict(request: PredictRequest):
 
     # Run predictions
     try:
-        df = predict(valid)
+        df = predict(valid, nearest=request.nearest)
         results = df.to_dict(orient="records")
         return {"results": results, "invalid": invalid, "errors": errors}
     except Exception as e:

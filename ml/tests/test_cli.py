@@ -23,7 +23,8 @@ def stub_model(monkeypatch):
             sigma_ale={"E_T": 1.2, "lambda_S_T": 0.4, "lambda_T_S": 0.3},
             sigma_epi={"E_T": 0.9, "lambda_S_T": 0.3, "lambda_T_S": 0.2},
             target_flags={"E_T": "green", "lambda_S_T": "yellow", "lambda_T_S": "green"},
-            flag="yellow", warnings="", nearest_smiles="c1ccccc1C", nearest_tanimoto=0.5)
+            flag="yellow", warnings="",
+            **({"nearest_smiles": "c1ccccc1C", "nearest_tanimoto": 0.5} if self.nearest else {}))
         for s in smiles:
             self._cache.setdefault(s, MolecularProperties(
                 smiles=s, E_T=61.0, lambda_S_T=12.0, lambda_T_S=9.0,
@@ -54,9 +55,17 @@ def test_predict_prints_a_table(stub_model, capsys):
                               "lambda_S_T_flag",
                               "lambda_T_S", "lambda_T_S_sigma_ale", "lambda_T_S_sigma_epi",
                               "lambda_T_S_flag",
-                              "flag", "warnings", "nearest_smiles", "nearest_tanimoto"]
+                              "flag", "warnings"]
     assert row.split() == ["c1ccccc1", "61", "1.2", "0.9", "green", "12", "0.4", "0.3",
-                           "yellow", "9", "0.3", "0.2", "green", "yellow", "c1ccccc1C", "0.5"]
+                           "yellow", "9", "0.3", "0.2", "green", "yellow"]
+
+
+def test_predict_nearest_adds_the_training_neighbour(stub_model, capsys):
+    cli.main(["predict", "--nearest", "c1ccccc1"])
+
+    header, row = capsys.readouterr().out.splitlines()
+    assert header.split()[-2:] == ["nearest_smiles", "nearest_tanimoto"]
+    assert row.split()[-2:] == ["c1ccccc1C", "0.5"]
 
 
 def test_predict_single_uses_model_final_without_epistemic_sd_or_flag(stub_model, capsys):
@@ -72,14 +81,14 @@ def test_the_ensemble_is_the_default_and_single_switches_it_off(monkeypatch, cap
     used = []
 
     def properties(self, smiles):
-        used.append(self.ensemble)
+        used.append((self.ensemble, self.nearest))
         raise ValueError("stop")
 
     monkeypatch.setattr(RatePredictor, "properties", properties)
-    for argv in (["predict", "C"], ["predict", "--single", "C"]):
+    for argv in (["predict", "C"], ["predict", "--single", "C"], ["predict", "--nearest", "C"]):
         with pytest.raises(SystemExit):
             cli.main(argv)
-    assert used == [True, False]
+    assert used == [(True, False), (False, False), (True, True)]
 
 
 def test_predict_csv_has_one_row_per_structure(stub_model, capsys):
@@ -101,8 +110,7 @@ def test_predict_json_carries_numbers(stub_model, capsys):
                      "lambda_S_T_sigma_epi": 0.3, "lambda_S_T_flag": "yellow",
                      "lambda_T_S": 9.0, "lambda_T_S_sigma_ale": 0.3,
                      "lambda_T_S_sigma_epi": 0.2, "lambda_T_S_flag": "green",
-                     "flag": "yellow", "warnings": "", "nearest_smiles": "c1ccccc1C",
-                     "nearest_tanimoto": 0.5}]
+                     "flag": "yellow", "warnings": ""}]
 
 
 def test_predict_reads_a_file_and_writes_one(stub_model, tmp_path):
@@ -268,7 +276,7 @@ def test_help_exits_cleanly(capsys):
 # -- one invocation that actually runs the model ---------------------------------
 
 def test_predict_runs_the_model(capsys):
-    cli.main(["predict", BENZOPHENONE, "--format", "json"])
+    cli.main(["predict", BENZOPHENONE, "--nearest", "--format", "json"])
 
     row, = json.loads(capsys.readouterr().out)
     assert row["smiles"] == BENZOPHENONE

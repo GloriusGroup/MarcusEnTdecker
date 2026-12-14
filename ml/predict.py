@@ -220,15 +220,17 @@ def _reliability(row) -> dict:
             "sigma_epi": {k: float(row[f"{c}_sigma_epi"]) for k, c in TARGET_COLUMNS.items()},
             "target_flags": {k: row[f"{c}_flag"] for k, c in TARGET_COLUMNS.items()},
             "flag": row["flag"], "warnings": row["warnings"],
-            "nearest_smiles": row["nearest_smiles"],
-            "nearest_tanimoto": float(row["nearest_tanimoto"])}
+            "nearest_smiles": row.get("nearest_smiles"),
+            "nearest_tanimoto": (float(row["nearest_tanimoto"]) if "nearest_tanimoto" in row
+                                 else None)}
 
 
 class RatePredictor:
     """EnT rate constants for photocatalyst-quencher pairs.
 
     The model loads on the first prediction; properties are cached per SMILES.
-    `ensemble=True`: the five full-data models (ml.ensemble) instead of model_final.pt.
+    `ensemble=True`: the five full-data models (ml.ensemble) instead of model_final.pt;
+    `nearest=True` adds the nearest training molecule.
     """
 
     def __init__(
@@ -236,10 +238,12 @@ class RatePredictor:
         temperature: float = DEFAULT_TEMPERATURE_K,
         k_diff: float = K_DIFF_ACETONITRILE,
         ensemble: bool = False,
+        nearest: bool = False,
     ):
         self.temperature = temperature
         self.k_diff = k_diff
         self.ensemble = ensemble
+        self.nearest = nearest
         self._cache: dict[str, MolecularProperties] = {}
 
     # -- properties -------------------------------------------------------------
@@ -251,11 +255,13 @@ class RatePredictor:
 
         if missing:
             if self.ensemble:
-                from ml.ensemble import predict as _predict
+                from ml.ensemble import predict as _ensemble_predict
+
+                frame = _ensemble_predict(missing, nearest=self.nearest)
             else:
                 from ml.prediction import predict as _predict
 
-            frame = _predict(missing)
+                frame = _predict(missing)
             for _, row in frame.iterrows():
                 self._cache[row["smiles"]] = MolecularProperties(
                     smiles=row["smiles"],

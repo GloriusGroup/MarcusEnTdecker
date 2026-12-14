@@ -56,7 +56,7 @@ def test_an_ensemble_of_model_final_alone_is_the_deployed_model():
 
 
 def test_the_default_ensemble_reports_both_uncertainties_and_the_flags():
-    table = ensemble.predict(SMILES)
+    table = ensemble.predict(SMILES, nearest=True)
     for column in COLUMNS:
         assert np.isfinite(table[column]).all()
         total = np.sqrt(table[f"{column}_sigma_ale"] ** 2 + table[f"{column}_sigma_epi"] ** 2)
@@ -66,8 +66,15 @@ def test_the_default_ensemble_reports_both_uncertainties_and_the_flags():
     assert (table["warnings"] == "").all()
 
 
+def test_the_nearest_training_molecule_is_opt_in():
+    table = ensemble.predict(SMILES)
+    assert "nearest_smiles" not in table and "nearest_tanimoto" not in table
+    assert "warnings" in table and "flag" in table
+
+
 def test_rate_predictor_can_use_the_ensemble():
     props = RatePredictor(ensemble=True).properties(["c1ccccc1"])[0]
     assert props.source == "ensemble" and props.E_T_uncertainty > 0
     assert props.flag in {"green", "yellow", "red"}
     assert set(props.sigma_epi) == {"E_T", "lambda_S_T", "lambda_T_S"}
+    assert props.nearest_smiles is None and props.nearest_tanimoto is None

@@ -559,7 +559,15 @@
         .row-nearest {
             color: var(--text-muted);
             font-size: 0.75rem;
+            padding-top: 0 !important;
+            padding-bottom: 0.4rem !important;
         }
+        .sigma-lines {
+            font-size: 0.7rem;
+            line-height: 1.25;
+            color: var(--text-muted);
+        }
+        .sleek-table tr.has-nearest td { border-bottom: none; }
 
         /* Publications */
         .pub-banner {
@@ -759,6 +767,11 @@
                         <textarea id="smiles-input" class="input-sleek" rows="4" placeholder="e.g. C1=CC=CC=C1&#10;CCO"></textarea>
                     </div>
 
+                    <label class="flex items-center gap-2 text-sm text-[var(--text-muted)] cursor-pointer select-none">
+                        <input type="checkbox" id="nearest-check" class="w-4 h-4 accent-[#4f46e5]">
+                        Show most similar training molecule
+                    </label>
+
                     <button class="btn-sleek" onclick="runAnalysis()">Analyze Molecule(s)</button>
 
                     <div id="error-box" class="hidden mt-4 p-4 rounded-xl border border-red-500/30 bg-red-500/10 text-red-400 font-medium text-sm"></div>
@@ -810,8 +823,8 @@
             <div class="panel-body">
                 <details class="reliability-help">
                     <summary>Uncertainty and reliability flags</summary>
-                    <p>Each value is the mean of five models trained on all data with different seeds. <i>σ</i><sub>ale</sub>, the aleatoric uncertainty, is the root mean square of the standard deviations of their predicted mixtures. <i>σ</i><sub>epi</sub>, the epistemic uncertainty, is the standard deviation of their means and is large where the models disagree. The ± value is the total uncertainty, (<i>σ</i><sub>ale</sub><sup>2</sup> + <i>σ</i><sub>epi</sub><sup>2</sup>)<sup>1/2</sup>.</p>
-                    <p>The flag follows from <i>σ</i><sub>epi</sub>: <span class="flag-dot flag-green"></span> green up to the 90th, <span class="flag-dot flag-yellow"></span> yellow up to the 99th and <span class="flag-dot flag-red"></span> red above the 99th percentile of <i>σ</i><sub>epi</sub> on the validation set of the random split (<span id="flag-limits">per target</span>). The least reliable of the three targets sets the flag of the molecule. Independent of the flag, a warning is shown for elements that do not occur in the training data, for elements in fewer than 10 training molecules and for molecules outside the 4 to 25 heavy atoms of the training data. The most similar training molecule (Tanimoto similarity, Morgan fingerprints) is shown for information.</p>
+                    <p>Each value is the mean of five models trained on all data with different seeds. <i>σ</i><sub>ale</sub>, the aleatoric uncertainty, is the root mean square of the standard deviations of their predicted mixtures. <i>σ</i><sub>epi</sub>, the epistemic uncertainty, is the standard deviation of their means and is large where the models disagree. The total uncertainty is <i>σ</i><sub>total</sub> = (<i>σ</i><sub>ale</sub><sup>2</sup> + <i>σ</i><sub>epi</sub><sup>2</sup>)<sup>1/2</sup>.</p>
+                    <p>The flag follows from <i>σ</i><sub>epi</sub>: <span class="flag-dot flag-green"></span> green up to the 90th, <span class="flag-dot flag-yellow"></span> yellow up to the 99th and <span class="flag-dot flag-red"></span> red above the 99th percentile of <i>σ</i><sub>epi</sub> on the validation set of the random split (<span id="flag-limits">per target</span>). The least reliable of the three targets sets the flag of the molecule. Independent of the flag, a warning is shown for elements that do not occur in the training data, for elements in fewer than 10 training molecules and for molecules outside the 4 to 25 heavy atoms of the training data. With "Show most similar training molecule" ticked, the most similar training molecule and its Tanimoto similarity <i>T</i><sub>c</sub> (Morgan fingerprints) are shown below each molecule, for information only.</p>
                 </details>
                 <div id="results-container" class="overflow-x-auto mb-4">
                     <div class="flex flex-col items-center justify-center py-12 text-[var(--text-muted)]">
@@ -1251,14 +1264,6 @@
 
             const analysisGrid = `
                 <div class="px-8 pb-8 w-full">
-                   <div class="flex items-center gap-4 mb-6 pt-4">
-                       <div id="nearest-struct-${uniqueId}" class="w-[150px] h-[100px] flex items-center justify-center bg-[#ffffff] border border-[var(--border-color)] rounded shrink-0 overflow-hidden shadow-sm"></div>
-                       <div class="text-sm">
-                           <div class="font-bold text-[var(--text-heading)]">Nearest training molecule</div>
-                           <div style="word-break: break-all; font-family: ui-monospace, monospace;" class="text-[var(--text-main)]">${row.nearest_smiles}</div>
-                           <div class="text-[var(--text-muted)]">Tanimoto similarity <i>T</i><sub>c</sub> = ${row.nearest_tanimoto.toFixed(2)} (Morgan fingerprints, for information only, not part of the flag)</div>
-                       </div>
-                   </div>
                    <div class="flex justify-between items-center mb-5 flex-wrap gap-4">
                        <div class="flex items-center gap-3">
                            <div>
@@ -1281,7 +1286,6 @@
                 </div>
             `;
             containerEl.innerHTML = analysisGrid;
-            fetchStructure(row.nearest_smiles, `nearest-struct-${uniqueId}`);
 
             // Load interactive spin density
             const currentTheme = document.body.getAttribute('data-theme') || 'light';
@@ -1391,7 +1395,8 @@
                 const res = await fetch('/api/predict', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ smiles: smilesArray })
+                    body: JSON.stringify({ smiles: smilesArray,
+                                           nearest: document.getElementById('nearest-check').checked })
                 });
 
                 const data = await res.json();
@@ -1500,10 +1505,16 @@
                 const epi = convertEnergy(row[`${key}_sigma_epi`], selectedUnit);
                 const flag = row[`${key}_flag`];
                 return `
-                <div class="flex items-center gap-2 whitespace-nowrap">
-                    <span class="flag-dot flag-${flag}" title="${flag}: σepi = ${epi.toFixed(2)} ${selectedUnit}"></span>
-                    <span class="font-medium flex-1">${convertedVal.toFixed(2)} <span class="text-xs text-[var(--text-muted)] ml-0.5" title="Total uncertainty">±${convertedUnc.toFixed(2)}</span>
-                        <span class="block text-xs text-[var(--text-muted)] font-normal"><i>σ</i><sub>ale</sub> ${ale.toFixed(2)} · <i>σ</i><sub>epi</sub> ${epi.toFixed(2)}</span></span>
+                <div class="flex items-start gap-2 whitespace-nowrap">
+                    <span class="flag-dot flag-${flag} mt-1.5" title="${flag}"></span>
+                    <div class="flex-1 leading-tight">
+                        <div class="font-semibold">${convertedVal.toFixed(2)}</div>
+                        <div class="sigma-lines">
+                            <div><i>σ</i><sub>ale</sub> ${ale.toFixed(2)}</div>
+                            <div><i>σ</i><sub>epi</sub> ${epi.toFixed(2)}</div>
+                            <div><i>σ</i><sub>total</sub> ${convertedUnc.toFixed(2)}</div>
+                        </div>
+                    </div>
                     <button onclick="event.stopPropagation(); showModePlot(${idx}, '${key}', '${name}')" class="text-[var(--text-muted)] hover:text-[#0ea5e9] transition-colors bg-[var(--btn-ghost-bg)] p-1 rounded hover:bg-[var(--btn-ghost-hover)]" title="View mode distribution">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M9 15l3-3 4 4 5-5" /></svg>
                     </button>
@@ -1532,7 +1543,8 @@
             sortedResults.forEach((row) => {
                 const tr = document.createElement('tr');
                 tr.id = `main-row-${row._originalIdx}`;
-                tr.className = "cursor-pointer hover:bg-[var(--btn-ghost-bg)] transition-colors";
+                tr.className = "cursor-pointer hover:bg-[var(--btn-ghost-bg)] transition-colors"
+                    + (row.nearest_smiles !== undefined ? " has-nearest" : "");
                 tr.onclick = () => openDetailedAnalysis(row._originalIdx);
 
                 const structId = `struct-preview-${row._originalIdx}`;
@@ -1546,7 +1558,6 @@
                     <td class="w-1/4">
                         <span style="word-break: break-all; font-family: ui-monospace, monospace; font-size: 0.85rem;" class="text-[var(--text-main)]">${row.smiles}</span>
                         ${row.warnings ? `<span class="block row-warning mt-1">Warning: ${row.warnings}</span>` : ''}
-                        <span class="block row-nearest mt-1" title="Most similar training molecule (Morgan fingerprints, radius 2, 2048 bits)">Nearest training molecule: <span style="word-break: break-all; font-family: ui-monospace, monospace;">${row.nearest_smiles}</span> (<i>T</i><sub>c</sub> = ${row.nearest_tanimoto.toFixed(2)})</span>
                     </td>
                     <td>${cellVal(row._originalIdx, row, 'triplet_energy_adiabatic', 'Triplet energy (adiabatic)')}</td>
                     <td>${cellVal(row._originalIdx, row, 'lamda_S_T', 'Reorganization energy λ(S0-T1)')}</td>
@@ -1562,6 +1573,24 @@
                     </td>
                 `;
                 tbody.appendChild(tr);
+
+                if (row.nearest_smiles !== undefined) {
+                    const trNearest = document.createElement('tr');
+                    trNearest.className = "nearest-row cursor-pointer";
+                    trNearest.onclick = () => openDetailedAnalysis(row._originalIdx);
+                    trNearest.innerHTML = `
+                        <td></td>
+                        <td colspan="6" class="row-nearest" title="Most similar training molecule (Tanimoto similarity, Morgan fingerprints, radius 2, 2048 bits); not part of the flag">
+                            <div class="flex items-center gap-3">
+                                <span class="whitespace-nowrap"><i>T</i><sub>c</sub> = ${row.nearest_tanimoto.toFixed(2)}</span>
+                                <span>most similar training molecule</span>
+                                <div id="nearest-struct-${row._originalIdx}" class="w-[60px] h-[40px] flex items-center justify-center bg-[#ffffff] border border-[var(--border-color)] rounded shrink-0 overflow-hidden"></div>
+                                <span style="word-break: break-all; font-family: ui-monospace, monospace;">${row.nearest_smiles}</span>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(trNearest);
+                }
 
                 const trDetail = document.createElement('tr');
                 trDetail.id = `details-row-${row._originalIdx}`;
@@ -1580,6 +1609,9 @@
 
             sortedResults.forEach((row) => {
                 fetchStructure(row.smiles, `struct-preview-${row._originalIdx}`);
+                if (row.nearest_smiles !== undefined) {
+                    fetchStructure(row.nearest_smiles, `nearest-struct-${row._originalIdx}`);
+                }
             });
 
             // If only one result, automatically display analysis directly below

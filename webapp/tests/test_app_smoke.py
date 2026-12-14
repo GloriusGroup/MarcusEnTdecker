@@ -130,7 +130,7 @@ def test_one_unencodable_molecule_does_not_fail_the_batch(client, monkeypatch):
 
     seen = []
 
-    def fake_predict(smiles_list):
+    def fake_predict(smiles_list, nearest=False):
         seen.extend(smiles_list)
         return pd.DataFrame({"smiles": list(smiles_list),
                              "triplet_energy_adiabatic": [60.0] * len(smiles_list)})
@@ -169,10 +169,18 @@ def test_predictions_carry_the_reliability_columns(client, monkeypatch):
            "triplet_energy_adiabatic_sigma_ale": 7.3, "triplet_energy_adiabatic_sigma_epi": 2.3,
            "triplet_energy_adiabatic_flag": "yellow", "flag": "yellow",
            "warnings": "2 heavy atoms", "nearest_smiles": "C=CC=C", "nearest_tanimoto": 0.17}
-    monkeypatch.setattr(sys.modules["webapp.app"], "predict",
-                        lambda smiles_list: pd.DataFrame([row]))
-    result, = client.post("/api/predict", json={"smiles": ["C=C"]}).json()["results"]
+    asked = []
+
+    def fake_predict(smiles_list, nearest=False):
+        asked.append(nearest)
+        return pd.DataFrame([row])
+
+    monkeypatch.setattr(sys.modules["webapp.app"], "predict", fake_predict)
+    result, = client.post("/api/predict", json={"smiles": ["C=C"], "nearest": True}).json()[
+        "results"]
     assert result == row
+    client.post("/api/predict", json={"smiles": ["C=C"]})
+    assert asked == [True, False], "the nearest-molecule search must be opt-in"
 
 
 def test_the_page_explains_the_flags_without_sigma_pred(client):
@@ -180,6 +188,7 @@ def test_the_page_explains_the_flags_without_sigma_pred(client):
     assert "Uncertainty and reliability flags" in page
     assert "#5A9E78" in page and "#D9A43A" in page and "#B8473A" in page
     assert "σpred" not in page and "sigma_pred" not in page
+    assert 'id="nearest-check"' in page and 'id="nearest-check" checked' not in page
 
 
 def test_the_model_was_never_called(client, stub):

@@ -6,8 +6,8 @@
     ent-ml info                 loaded checkpoint and its element vocabulary
 
 Predictions from the five full-data models (ml.ensemble): mean, sigma_ale, sigma_epi and
-flag per target, then the molecule's flag, warnings and nearest training molecule.
-`--single`: ml/data/model_final.pt alone, sigma_ale only.
+flag per target, then the molecule's flag and warnings; `--nearest` adds the nearest
+training molecule. `--single`: ml/data/model_final.pt alone, sigma_ale only.
 
 Reads SMILES (arguments or file) and a photocatalyst table (path). Writes a table, CSV or
 JSON to stdout or `--out`.
@@ -82,7 +82,8 @@ def _predict(args) -> None:
         raise ValueError("no SMILES given; pass them as arguments or with --file")
 
     with _quiet_model():
-        predicted = RatePredictor(ensemble=not args.single).properties(_valid(smiles))
+        predicted = RatePredictor(ensemble=not args.single,
+                                  nearest=args.nearest).properties(_valid(smiles))
 
     targets = ("E_T", "lambda_S_T", "lambda_T_S")
     rows = []
@@ -96,8 +97,10 @@ def _predict(args) -> None:
                 row |= {f"{t}_sigma_ale": p.sigma_ale[t], f"{t}_sigma_epi": p.sigma_epi[t],
                         f"{t}_flag": p.target_flags[t]}
         if not args.single:
-            row |= {"flag": p.flag, "warnings": p.warnings, "nearest_smiles": p.nearest_smiles,
-                    "nearest_tanimoto": p.nearest_tanimoto}
+            row |= {"flag": p.flag, "warnings": p.warnings}
+            if args.nearest:
+                row |= {"nearest_smiles": p.nearest_smiles,
+                        "nearest_tanimoto": p.nearest_tanimoto}
         rows.append(row)
     _emit(rows, args.format, args.out)
 
@@ -157,6 +160,9 @@ def build_parser() -> argparse.ArgumentParser:
     predict.add_argument("smiles", nargs="*")
     predict.add_argument("--file", metavar="PATH",
                          help="read SMILES from this file, one per line")
+    predict.add_argument("--nearest", action="store_true",
+                         help="add the most similar training molecule and its Tanimoto "
+                              "similarity (ensemble only)")
     predict.set_defaults(run=_predict)
 
     rate = commands.add_parser("rate", parents=[shared],

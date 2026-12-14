@@ -14,7 +14,7 @@ class _Stub:
     def __init__(self):
         self.calls = 0
 
-    def __call__(self, smiles_list):
+    def __call__(self, smiles_list, **kwargs):
         self.calls += 1
         raise AssertionError("the webapp tests must not run a forward pass")
 
