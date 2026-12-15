@@ -162,3 +162,8 @@ Code, models and data: [doi:10.5281/zenodo.23505512](https://doi.org/10.5281/zen
 The model builds on EnTdecker: Schlosser, L.; Rana, D.; Pflüger, P.; Katzenburg, F.;
 Glorius, F. *J. Am. Chem. Soc.* **2024**, *146*, 13266–13275.
 [doi:10.1021/jacs.4c01352](https://doi.org/10.1021/jacs.4c01352).
+
+## License
+
+MIT, see `LICENSE`. The model code is adapted from
+[pyrates](https://github.com/le-schlo/pyrates) by Leon Schlosser, MIT, see `LICENSE-pyrates`.

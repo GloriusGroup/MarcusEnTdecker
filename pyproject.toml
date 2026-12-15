@@ -7,7 +7,8 @@ name = "entdecker"
 version = "1.0.0"
 description = "Triplet energies, reorganization energies and Marcus barriers of triplet energy transfer from SMILES"
 readme = "entdecker/README.md"
-# license: to be set (SPDX expression) together with a LICENSE file
+license = "MIT"
+license-files = ["LICENSE", "LICENSE-pyrates"]
 requires-python = ">=3.12"
 authors = [
     { name = "Niklas Hölter", email = "niklas.hoelter@uni-muenster.de" },

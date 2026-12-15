@@ -120,3 +120,7 @@ publication listed above.
 
 The model code is [pyrates](https://github.com/le-schlo/pyrates) by Leon Schlosser, carried
 here as the `entdecker` and `ml` packages; `ml/README.md` records its origin.
+
+## License
+
+Code: MIT (`LICENSE`). The pyrates model code: MIT (`LICENSE-pyrates`).
