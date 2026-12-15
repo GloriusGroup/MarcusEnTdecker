@@ -24,7 +24,7 @@ from pathlib import Path
 
 WEIGHTS_VERSION = "1.0.0"
 
-# PLACEHOLDER: release assets of v1.0.0, to be uploaded before the first PyPI release.
+# Release assets of the GitHub release v1.0.0.
 WEIGHTS_URL = ("https://github.com/GloriusGroup/MarcusEnTdecker/releases/download/"
                f"v{WEIGHTS_VERSION}/")
 
