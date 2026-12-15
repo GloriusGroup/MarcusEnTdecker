@@ -1,9 +1,11 @@
 """ent-ml: the command line over `ml.predict`.
 
-    ent-ml predict SMILES ...   triplet energy and both reorganization energies
+    ent-ml predict SMILES ...   triplet energy and both reorganization energies, from the
+                                five-model ensemble (--single: model_final.pt alone)
     ent-ml rate --quencher ...  driving force, Marcus barrier and k_EnT for one pair, and
                                 the two-gate verdict when the photocatalyst's tau0 is known
-    ent-ml info                 loaded checkpoint and its element vocabulary
+    ent-ml info                 model_final.pt, the ensemble members and the element
+                                vocabulary
 
 Predictions from the five full-data models (ml.ensemble): mean, sigma_ale, sigma_epi and
 flag per target, then the molecule's flag and warnings; `--nearest` adds the nearest
@@ -134,6 +136,8 @@ def _info(args) -> None:
     checkpoint = torch.load(path, map_location="cpu", weights_only=False)
     elements = GetPeriodicTable()
 
+    from ml.ensemble import default_checkpoints
+
     print(f"checkpoint  {path}")
     for key, label in (("hyperparameters", "hyperparams"), ("split", "split"),
                        ("seed", "seed"), ("epoch", "epoch"), ("val_loss", "val loss")):
@@ -141,6 +145,8 @@ def _info(args) -> None:
         if value is None or (isinstance(value, float) and math.isnan(value)):
             continue  # full-data model: no val loss
         print(f"{label:<11} {value}")
+    for member in default_checkpoints():
+        print(f"ensemble    {member}" + ("" if member.is_file() else "  (missing)"))
     print("elements    " + " ".join(elements.GetElementSymbol(z)
                                     for z in ATOM_FEATURES["atomic_num"]))
 
@@ -156,7 +162,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="model_final.pt alone instead of the ensemble")
 
     predict = commands.add_parser("predict", parents=[shared],
-                                  help="properties of each structure, from the model")
+                                  help="properties of each structure, from the five-model "
+                                       "ensemble (--single: model_final.pt alone)")
     predict.add_argument("smiles", nargs="*")
     predict.add_argument("--file", metavar="PATH",
                          help="read SMILES from this file, one per line")
@@ -166,7 +173,8 @@ def build_parser() -> argparse.ArgumentParser:
     predict.set_defaults(run=_predict)
 
     rate = commands.add_parser("rate", parents=[shared],
-                               help="rate constant for one photocatalyst-quencher pair")
+                               help="rate constant for one photocatalyst-quencher pair, "
+                                    "from the ensemble means (--single: model_final.pt)")
     rate.add_argument("--quencher", required=True, metavar="SMILES")
     rate.add_argument("--photocatalysts", required=True, metavar="PATH",
                       help="an .xlsx or .csv with one row per photocatalyst")
@@ -177,7 +185,8 @@ def build_parser() -> argparse.ArgumentParser:
                            "two-gate verdict; overrides a `tau0 / ns` column of the table")
     rate.set_defaults(run=_rate)
 
-    info = commands.add_parser("info", help="the loaded checkpoint and its vocabulary")
+    info = commands.add_parser("info", help="model_final.pt, the ensemble members and the "
+                                            "element vocabulary")
     info.set_defaults(run=_info)
 
     return parser

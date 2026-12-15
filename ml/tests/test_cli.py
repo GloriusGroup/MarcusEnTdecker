@@ -285,3 +285,16 @@ def test_predict_runs_the_model(capsys):
     assert row["lambda_S_T"] > 0 and row["lambda_T_S"] > 0
     assert row["flag"] in {"green", "yellow", "red"} and row["warnings"] == ""
     assert 0 < row["nearest_tanimoto"] <= 1
+
+
+def test_the_ensemble_outside_a_checkout_names_what_is_missing(monkeypatch, tmp_path):
+    from ml import ensemble
+
+    monkeypatch.setattr(ensemble, "RESULTS", tmp_path)
+    monkeypatch.setattr(ensemble, "_default", None)
+    with pytest.raises(SystemExit) as exited:
+        cli.main(["predict", "C"])
+
+    message = str(exited.value)
+    assert message.startswith("ent-ml: the ensemble needs a repository checkout")
+    assert "full_seed101" in message and "--single" in message and "\n" not in message

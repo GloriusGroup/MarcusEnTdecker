@@ -49,6 +49,18 @@ def default_checkpoints() -> list[Path]:
     return [MODEL_FINAL] + [RESULTS / f"full_seed{seed}" / "model.pt" for seed in SEEDS]
 
 
+def require_checkout(checkpoints: Iterable[Path]) -> None:
+    """FileNotFoundError naming the checkpoints and reliability files that are absent."""
+    from ml.reliability import TC_LIMIT, THRESHOLDS, TRAINING
+
+    missing = [str(p) for p in [*checkpoints, THRESHOLDS, TC_LIMIT, TRAINING]
+               if not Path(p).is_file()]
+    if missing:
+        raise FileNotFoundError(
+            "the ensemble needs a repository checkout; missing " + ", ".join(missing)
+            + " (ent-ml --single or ml.prediction.predict use model_final.pt alone)")
+
+
 def combine(outputs: list[dict]) -> dict:
     """Equal-weight mixture of the members: mean, aleatoric and epistemic SD, pooled mixture.
 
@@ -83,6 +95,7 @@ class Ensemble:
                             else default_checkpoints())
         if not self.checkpoints:
             raise ValueError("an ensemble needs at least one checkpoint")
+        require_checkout(self.checkpoints)
         self.device = device
         self._members = None
         self._lock = threading.Lock()
