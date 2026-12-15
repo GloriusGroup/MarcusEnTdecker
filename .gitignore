@@ -36,6 +36,9 @@ desktop.ini
 *~sync-conflict*
 
 # Split and seed checkpoints, archived on Zenodo; the ensemble members stay tracked.
+ml/results/full/model.pt
+ml/results/oos_styryl/model.pt
+ml/results/random_*/model.pt
 ml/results/cluster_butina*/model.pt
 ml/results/oos_*_hp-*/model.pt
 ml/results/oos_styryl_seed*/model.pt
