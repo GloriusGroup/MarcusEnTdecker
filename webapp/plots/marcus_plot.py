@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 
 from typing import Dict, Any
 
-from ml.energy.marcus_ent import _compute_marcus_core
+from entdecker.energy.marcus_ent import _compute_marcus_core
 
 
 def plot_reaction_coordinate(

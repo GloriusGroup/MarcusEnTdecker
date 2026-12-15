@@ -1,6 +1,6 @@
 """The two-gate verdict: does a pair quench within the photocatalyst's lifetime?
 
-    from ml.energy.two_gate import lifetime_barrier, quenches
+    from entdecker.energy.two_gate import lifetime_barrier, quenches
 
     t_pc = lifetime_barrier(tau0_ns)          # kcal/mol
     quenches(dG, barrier, t_pc)               # dG <= 0 and barrier <= t_pc

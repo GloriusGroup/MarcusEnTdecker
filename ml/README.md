@@ -1,14 +1,20 @@
-# ml — the model, and the predictions built on it
+# ml — training, analysis and results of the model
+
+The runtime code is the `entdecker` package (`../entdecker/`, the pip-installable
+distribution). `ml.<module>` below is an alias of the `entdecker` module:
 
 ```
-prediction.py       model wrapper: SMILES in, E_T and both reorganization energies out
-ensemble.py         the five full-data models as one ensemble
-reliability.py      reliability flag, warnings and nearest training molecule
-predict.py          prediction API: a pair in, a rate constant out
-cli.py              the `ent-ml` command
-model/              the graph MDN, its loss and its inference
-energy/             Marcus, Eyring and the two-gate verdict
-utils/              graph construction and the molecule dataset
+ml.prediction       entdecker.prediction    model wrapper: SMILES in, E_T and both lambda out
+ml.ensemble         entdecker.ensemble      the five full-data models as one ensemble
+ml.reliability      entdecker.reliability   reliability flag, warnings, nearest training molecule
+ml.predict          entdecker.rates         prediction API: a pair in, a rate constant out
+ml.cli              entdecker.cli           the `entdecker` (`ent-ml`) command
+ml.model            entdecker.model         the graph MDN, its loss and its inference
+ml.energy           entdecker.energy        Marcus, Eyring and the two-gate verdict
+ml.utils            entdecker.utils         graph construction and the molecule dataset
+```
+
+```
 training/           offline only, not in the wheel
   splits.py         train/validation/test splits in data/splits/
   hyperparameters.py   the hyperparameters, Optuna trial 55
@@ -40,13 +46,16 @@ tests/              the package's test suite
 ## Installing
 
 ```
-uv sync --extra ml
+uv sync --extra train
 ```
 
 ## Inputs
 
-The prediction interface loads `ml/data/model_final.pt` via `importlib.resources`.
-Offline training and evaluation use the datasets, splits and checkpoints under `ml/`.
+In a checkout, `entdecker.weights` takes the checkpoints from `data/model_final.pt` and
+`results/full_seed<seed>/model.pt`; an installed package downloads them. `entdecker/data/` carries copies of `results/uncertainty_thresholds.csv`,
+`results/uncertainty_tc_limit.csv` and the SMILES column of `data/training_dataset_full.csv`;
+`tests/test_package_data.py` checks that they match. Offline training and evaluation use the
+datasets, splits and checkpoints under `ml/`.
 
 The photocatalyst table is an argument: `photocatalyst_properties(source, pc_id)` takes a
 path to an .xlsx (headers on row 2) or .csv, a pandas DataFrame, or a mapping, with one row
@@ -74,12 +83,11 @@ Ensemble: `data/model_final.pt` and `results/full_seed<seed>/model.pt`, equal-we
 mixture. Mean of the member means; sigma_ale the RMS of the member mixture SDs; sigma_epi
 the SD of the member means; `_uncertainty` = sqrt(sigma_ale² + sigma_epi²). Flag per target
 from sigma_epi: green up to `green_max`, yellow up to `yellow_max`, red above
-(`results/uncertainty_thresholds.csv`); the worst target sets `flag`. Warnings: element
+(`entdecker/data/uncertainty_thresholds.csv`); the worst target sets `flag`. Warnings: element
 in no or few training molecules (`ml.reliability.RARE_ELEMENT`), heavy atoms outside the
 training range, no close training analogue (Tanimoto similarity to the nearest training
-molecule below `results/uncertainty_tc_limit.csv`). Nearest training molecule: Tanimoto
-similarity of Morgan fingerprints (`ml.reliability.MORGAN_*`). The checkpoints, the limits
-and the training set are read from the checkout, not the wheel.
+molecule below `entdecker/data/uncertainty_tc_limit.csv`). Nearest training molecule: Tanimoto
+similarity of Morgan fingerprints (`ml.reliability.MORGAN_*`).
 `ml.analysis.uncertainty` uses the same functions.
 
 ```python
@@ -165,7 +173,11 @@ uv run --extra ml python -m ml.analysis.split_similarity
 uv run --extra ml python -m ml.analysis.uncertainty \
     --external benchmark/further_analysis/results/training_overlap/molecules.csv
 cp ml/results/full/model.pt ml/data/model_final.pt
+cp ml/results/uncertainty_thresholds.csv ml/results/uncertainty_tc_limit.csv entdecker/data/
 ```
+
+A retrained checkpoint changes `entdecker.weights.FILES` (sha256) and needs a new weights
+release.
 
 Family and cluster splits are trained with hyperparameters searched on that split
 (`--tuned-on`), each split model also with seeds 101, 143, 404 and 666 (`--seed`):

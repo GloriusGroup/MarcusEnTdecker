@@ -31,59 +31,49 @@ photocatalyst.
 
 ## Installation
 
-Requires Python ≥ 3.12.
+Requires Python ≥ 3.12. The `entdecker` package is the installable part of this repository:
+
+```bash
+pip install entdecker
+```
+
+It downloads the five trained models on first use; `entdecker/README.md` describes the
+package, its Python API and command line.
+
+From a checkout, with [uv](https://docs.astral.sh/uv/):
 
 ```bash
 git clone https://github.com/GloriusGroup/MarcusEnTdecker.git
 cd MarcusEnTdecker
+uv sync                     # the entdecker package, editable; models from ml/results
+uv sync --extra train       # plus training and analysis (ml/)
+uv sync --extra webapp      # plus the web application
 ```
-
-With [uv](https://docs.astral.sh/uv/) (recommended):
-
-```bash
-uv sync --extra ml          # ML models, Python API and the ent-ml command line
-uv sync --extra webapp      # the same, plus the web application
-```
-
-With pip:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e ".[ml]"      # or ".[webapp]"
-```
-
-The trained model (`ml/data/model_final.pt`) is part of the repository.
 
 ## Usage
 
 Command line:
 
 ```bash
-uv run ent-ml predict "C=Cc1ccccc1"                  # triplet and reorganization energies, uncertainties
-uv run ent-ml predict --file smiles.txt --format csv --out predictions.csv
-uv run ent-ml rate --quencher "C=Cc1ccccc1" \
-    --photocatalysts data/computational_data_processed/photocatalyst_properties_calc.xlsx \
-    --photocatalyst 1                                # driving force, barrier, rate constant
-uv run ent-ml --help
+entdecker predict "C=Cc1ccccc1"                      # triplet and reorganization energies, uncertainties
+entdecker predict --file smiles.txt --format csv --out predictions.csv
+entdecker assess "C=Cc1ccccc1" --photocatalyst PC1   # driving force, barrier, rate constant
+entdecker assess "C=Cc1ccccc1"                       # against all 35 photocatalysts
+entdecker --help
 ```
 
 Python:
 
 ```python
-from ml.prediction import predict
-from ml.predict import RatePredictor, photocatalyst_properties
+import entdecker
 
-predict(["C=Cc1ccccc1"])        # DataFrame: triplet and reorganization energies, uncertainties, spin populations
-
-pc = photocatalyst_properties(
-    "data/computational_data_processed/photocatalyst_properties_calc.xlsx", 1)   # PC1
-result = RatePredictor().predict(pc, quencher="C=Cc1ccccc1")
+entdecker.predict(["C=Cc1ccccc1"])      # DataFrame: energies, uncertainties, flags, spin populations
+result = entdecker.assess("C=Cc1ccccc1", "PC1")
 result.dG_kcal, result.dG_barrier_kcal, result.k_ent
 ```
 
-The photocatalyst properties (<i>E</i><sub>T</sub>, <i>λ</i>) come from DFT. `ml/README.md` describes the model, its
-training and the full API.
+The photocatalyst properties (<i>E</i><sub>T</sub>, <i>λ</i>) come from DFT. `ml/README.md` describes the model and
+its training.
 
 ## Web application
 
@@ -114,7 +104,7 @@ After extracting the Zenodo archive, run the commands above from its repository 
 The raw inputs are already in `data/`. In a GitHub checkout without the raw inputs,
 `reproduce.py` skips extraction and rebuilds the remaining stages from the supplied tables.
 
-Tests: `uv run --extra webapp --group dev pytest`.
+Tests: `uv run --extra webapp --extra train --group dev pytest`.
 
 ## Publication
 
@@ -129,4 +119,8 @@ publication listed above.
 ## Credits
 
 The model code is [pyrates](https://github.com/le-schlo/pyrates) by Leon Schlosser, carried
-here as the `ml` package; `ml/README.md` records its origin.
+here as the `entdecker` and `ml` packages; `ml/README.md` records its origin.
+
+## License
+
+Code: MIT (`LICENSE`). The pyrates model code: MIT (`LICENSE-pyrates`).

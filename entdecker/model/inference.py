@@ -1,10 +1,10 @@
 import numpy as np
 import torch
 from pathlib import Path
-from ml.model.graph_mdn import GraphMDN
+from entdecker.model.graph_mdn import GraphMDN
 from torch.utils.data import DataLoader
-from ml.utils.molecule_dataset import MoleculeDataset, collate_fn
-from ml.model.ffn.mdn_utils import compute_mixture_mean, compute_max_mode
+from entdecker.utils.molecule_dataset import MoleculeDataset, collate_fn
+from entdecker.model.ffn.mdn_utils import compute_mixture_mean, compute_max_mode
 
 def predict(model, loader, device, scaler, mode='mixture_mean'):
     '''
@@ -95,6 +95,21 @@ def predict(model, loader, device, scaler, mode='mixture_mean'):
 # (checkpoint path, device) -> the model built from it; only the last one is kept.
 _global_model_cache = None
 
+def load_checkpoint(path, map_location=None):
+    '''A checkpoint dictionary; classes pickled under `ml.*` resolve to `entdecker.*`.
+
+    The scaler is a scikit-learn StandardScaler; its version warning is silenced.
+    '''
+    import warnings
+
+    from entdecker import _pickle
+
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="Trying to unpickle estimator")
+        return torch.load(path, map_location=map_location, weights_only=False,
+                          pickle_module=_pickle)
+
+
 def build_model(checkpoint, device, smiles, batch_size=48):
     '''
     The GraphMDN a loaded checkpoint describes, with its weights in place.
@@ -149,7 +164,7 @@ def get_predictions(smiles: list,
     Predictions of a trained checkpoint for a list of SMILES.
 
     :param smiles: List of SMILES strings for which to get predictions.
-    :param model_path: Path to the trained model checkpoint, e.g. ml/data/model_final.pt.
+    :param model_path: Path to the trained model checkpoint, e.g. entdecker.weights.path().
     :param device: Device to run the model on (e.g., 'cpu' or 'cuda:0').
     :return: Tuple containing predictions, uncertainties, mode weights, and MDN parameters (mu, sigma, pi).
     :param task: Prediction task - 'graph', 'node', or 'all' (default: 'graph').
@@ -161,9 +176,9 @@ def get_predictions(smiles: list,
     if _global_model_cache is None or _global_model_cache[0] != key:
         print(f"Loading weights into cache from {model_path}...")
         if device == 'cpu':
-            checkpoint = torch.load(model_path, map_location='cpu', weights_only=False)
+            checkpoint = load_checkpoint(model_path, map_location='cpu')
         else:
-            checkpoint = torch.load(str(model_path), weights_only=False)
+            checkpoint = load_checkpoint(str(model_path))
         print(f"Loading {len(smiles)} molecules for prediction")
         model = build_model(checkpoint, device, smiles, batch_size=BATCH_SIZE)
         scaler = checkpoint['scaler']

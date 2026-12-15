@@ -2,16 +2,17 @@
 Reliability of a prediction: traffic light from the ensemble spread, rule warnings and the
 nearest training molecule.
 
-    from ml.reliability import assess, lights, thresholds, tc_limit
+    from entdecker.reliability import assess, lights, thresholds, tc_limit
 
 Light per graph target: green <= p90, yellow <= p99, red above, of the spread of the
-random_42 ensemble on its validation set (ml/results/uncertainty_thresholds.csv, written by
-ml.analysis.uncertainty); a molecule's light is its worst target. Warnings: an element in no
+random_42 ensemble on its validation set (data/uncertainty_thresholds.csv, a copy of what
+ml.analysis.uncertainty writes in the repository); a molecule's light is its worst target. Warnings: an element in no
 training molecule, in fewer than 10, a heavy-atom count outside the training range, a Tanimoto
 similarity to the nearest training molecule below the limit in
-ml/results/uncertainty_tc_limit.csv (p10 of the random_42 validation molecules to their
+data/uncertainty_tc_limit.csv (p10 of the random_42 validation molecules to their
 training set). Nearest training molecule: largest Tanimoto similarity, Morgan fingerprints
-(radius 2, 2048 bits). Training set: ml/data/training_dataset_full.csv, read on first use.
+(radius 2, 2048 bits). Training set: data/training_smiles.csv, the SMILES of the training dataset in its order,
+read on first use.
 """
 
 from __future__ import annotations
@@ -23,9 +24,9 @@ from pathlib import Path
 
 import numpy as np
 
-THRESHOLDS = Path(str(ir.files("ml"))) / "results" / "uncertainty_thresholds.csv"
+THRESHOLDS = Path(str(ir.files("entdecker.data").joinpath("uncertainty_thresholds.csv")))
 TC_LIMIT = THRESHOLDS.parent / "uncertainty_tc_limit.csv"
-TRAINING = Path(str(ir.files("ml.data").joinpath("training_dataset_full.csv")))
+TRAINING = Path(str(ir.files("entdecker.data").joinpath("training_smiles.csv")))
 
 #: Thresholds file names of the graph targets, in model output order.
 TARGETS = ("adiabatic_energy", "lambda_acceptor_singlet", "lambda_donor_triplet")

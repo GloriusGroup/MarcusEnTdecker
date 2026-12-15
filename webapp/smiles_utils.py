@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Optional
 from rdkit import Chem  # type: ignore
 
-from ml.utils.graph_construction import ATOM_FEATURES, UnknownAtomError, smiles_to_graph
+from entdecker.utils.graph_construction import ATOM_FEATURES, UnknownAtomError, smiles_to_graph
 
 
 def is_valid_smiles(smiles: str) -> bool:

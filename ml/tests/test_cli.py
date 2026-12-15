@@ -1,4 +1,4 @@
-"""Tests of the `ent-ml` command: parsing, output and errors. All but the last test stub
+"""Tests of the `entdecker` command (alias `ent-ml`): parsing, output and errors. All but the last test stub
 the forward pass."""
 
 import json
@@ -134,7 +134,7 @@ def test_predict_reports_a_missing_file(stub_model, tmp_path):
     with pytest.raises(SystemExit) as exited:
         cli.main(["predict", "--file", str(tmp_path / "absent.smi")])
 
-    assert str(exited.value).startswith("ent-ml:")
+    assert str(exited.value).startswith("entdecker:")
 
 
 def test_predict_needs_something_to_predict(stub_model):
@@ -287,14 +287,14 @@ def test_predict_runs_the_model(capsys):
     assert 0 < row["nearest_tanimoto"] <= 1
 
 
-def test_the_ensemble_outside_a_checkout_names_what_is_missing(monkeypatch, tmp_path):
+def test_missing_weights_name_the_file_and_the_directory(monkeypatch, tmp_path):
     from ml import ensemble
 
-    monkeypatch.setattr(ensemble, "RESULTS", tmp_path)
+    monkeypatch.setenv("ENTDECKER_MODEL_DIR", str(tmp_path))
     monkeypatch.setattr(ensemble, "_default", None)
     with pytest.raises(SystemExit) as exited:
         cli.main(["predict", "C"])
 
     message = str(exited.value)
-    assert message.startswith("ent-ml: the ensemble needs a repository checkout")
-    assert "full_seed101" in message and "--single" in message and "\n" not in message
+    assert message.startswith("entdecker: model_final.pt not in ENTDECKER_MODEL_DIR")
+    assert str(tmp_path) in message and "\n" not in message

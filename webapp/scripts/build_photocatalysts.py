@@ -3,7 +3,7 @@
 # dependencies = ["pandas==2.3.3", "openpyxl==3.1.5", "rdkit==2025.9.4"]
 # ///
 """
-The photocatalyst table of the web application.
+The photocatalyst library of entdecker, shown by the web application.
 
 Reads   ../../data/compound_identification.xlsx                              PC names
         ../../data/computational_data_processed/photocatalyst_properties_calc.xlsx
@@ -11,7 +11,7 @@ Reads   ../../data/compound_identification.xlsx                              PC 
         ../../data/computational_data_processed/organophotocatalyst_dft.csv
                                                      OPC names, SMILES, E_T and both lambda
         ../data/pc_structures/<id>.png                reports missing drawings
-Writes  ../data/photocatalysts.csv
+Writes  ../../entdecker/data/photocatalysts.csv
 
     uv run webapp/scripts/build_photocatalysts.py
 
@@ -42,7 +42,7 @@ IDENTIFICATION = DATA / "compound_identification.xlsx"
 CALC = DATA / "computational_data_processed" / "photocatalyst_properties_calc.xlsx"
 OPC_TABLE = DATA / "computational_data_processed" / "organophotocatalyst_dft.csv"
 IMAGES = WEBAPP / "data" / "pc_structures"
-OUT = WEBAPP / "data" / "photocatalysts.csv"
+OUT = ROOT / "entdecker" / "data" / "photocatalysts.csv"
 
 COLUMNS = ["id", "name", "smiles", "E_T", "lambda_S0_T1", "lambda_T1_S0",
            "E_PCplus_PCstar", "E_PCstar_PCminus"]
