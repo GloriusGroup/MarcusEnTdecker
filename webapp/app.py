@@ -43,7 +43,6 @@ if static_dir.exists():
 
 class PredictRequest(BaseModel):
     smiles: List[str]
-    nearest: bool = False
 
 @app.get("/health")
 def health():
@@ -52,14 +51,16 @@ def health():
 @app.get("/api/reliability")
 def api_reliability():
     """Flag limits of sigma_epi per graph target (ml.reliability.TARGETS order), kcal/mol, and
-    the Tanimoto limit of the analogue warning."""
-    from ml.reliability import tc_limit, thresholds
+    the limits of the warnings."""
+    from ml.reliability import RARE_ELEMENT, tc_limit, thresholds, training_set
 
     limits = thresholds()
     return {"thresholds": [{"target": row.target, "green_max": float(row.green_max),
                             "yellow_max": float(row.yellow_max)}
                            for row in limits.itertuples()],
-            "tc_limit": tc_limit()}
+            "tc_limit": tc_limit(),
+            "rare_element": RARE_ELEMENT,
+            "heavy_atoms": list(training_set().heavy_range)}
 
 @app.post("/api/predict")
 def api_predict(request: PredictRequest):
@@ -96,7 +97,8 @@ def api_predict(request: PredictRequest):
 
     # Run predictions
     try:
-        df = predict(valid, nearest=request.nearest)
+        # nearest: computed with the analogue warning anyway; the page shows it on demand
+        df = predict(valid, nearest=True)
         results = df.to_dict(orient="records")
         return {"results": results, "invalid": invalid, "errors": errors}
     except Exception as e:

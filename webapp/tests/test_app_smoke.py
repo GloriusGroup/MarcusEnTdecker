@@ -165,6 +165,14 @@ def test_the_tc_limit_comes_from_its_file(client):
     assert client.get("/api/reliability").json()["tc_limit"] == tc_limit()
 
 
+def test_the_warning_limits_come_from_the_code_and_the_training_set(client):
+    from ml.reliability import RARE_ELEMENT, training_set
+
+    body = client.get("/api/reliability").json()
+    assert body["rare_element"] == RARE_ELEMENT
+    assert body["heavy_atoms"] == list(training_set().heavy_range)
+
+
 def test_predictions_carry_the_reliability_columns(client, monkeypatch):
     """The ensemble table is passed through: sigma_ale, sigma_epi, flags, warnings, neighbour."""
     import sys
@@ -182,11 +190,9 @@ def test_predictions_carry_the_reliability_columns(client, monkeypatch):
         return pd.DataFrame([row])
 
     monkeypatch.setattr(sys.modules["webapp.app"], "predict", fake_predict)
-    result, = client.post("/api/predict", json={"smiles": ["C=C"], "nearest": True}).json()[
-        "results"]
+    result, = client.post("/api/predict", json={"smiles": ["C=C"]}).json()["results"]
     assert result == row
-    client.post("/api/predict", json={"smiles": ["C=C"]})
-    assert asked == [True, False], "the nearest-molecule search must be opt-in"
+    assert asked == [True], "the page toggles the nearest molecule without a new request"
 
 
 def test_the_page_explains_the_flags_without_sigma_pred(client):
@@ -194,8 +200,20 @@ def test_the_page_explains_the_flags_without_sigma_pred(client):
     assert "Uncertainty and reliability flags" in page
     assert "#5A9E78" in page and "#D9A43A" in page and "#B8473A" in page
     assert "σpred" not in page and "sigma_pred" not in page
-    assert 'id="nearest-check"' in page and 'id="nearest-check" checked' not in page
     assert "no close training analogue" in page
+
+
+def test_the_reliability_box_is_toggled_off_by_default(client):
+    """Two toggles, unticked; the explanation at the bottom, a link to it at the top."""
+    page = client.get("/").text
+    for toggle in ("toggle-warnings", "toggle-nearest"):
+        assert f'id="{toggle}"' in page and f'id="{toggle}" checked' not in page
+    assert "Show warnings" in page and "Show closest training molecule" in page
+    assert 'href="#about-reliability"' in page
+    assert page.index('href="#about-reliability"') < page.index('id="publications"') < (
+        page.index('id="about-reliability"'))
+    assert ".rel-box-inner { display: none; }" in page
+    assert "nearest-check" not in page
 
 
 def test_the_model_was_never_called(client, stub):
