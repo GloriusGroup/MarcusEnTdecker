@@ -27,7 +27,7 @@ data/
 results/            what training/ and analysis/ write:
   <split>[_hp-<split>][_seed<seed>]/   model.pt, test_predictions_graph.csv, test_predictions_node.csv
   full/model.pt                 the model trained on all data
-  full_seed<seed>/model.pt      the same with seeds 101, 143, 404, 666
+  full_seed<seed>/model.pt      the same with the other seeds (`ml.ensemble.SEEDS`)
   metrics.csv, metrics_random_splits.csv, metrics_seed_ensembles.csv, split_similarity.csv
   uncertainty_*.csv
   hyperparameter_optimization/optuna_results.csv, optuna_results_<split>.csv
@@ -72,11 +72,11 @@ mixture. Mean of the member means; sigma_ale the RMS of the member mixture SDs; 
 the SD of the member means; `_uncertainty` = sqrt(sigma_ale² + sigma_epi²). Flag per target
 from sigma_epi: green up to `green_max`, yellow up to `yellow_max`, red above
 (`results/uncertainty_thresholds.csv`); the worst target sets `flag`. Warnings: element
-in no training molecule, in fewer than 10, heavy atoms outside the training range, no close
-training analogue (Tanimoto similarity to the nearest training molecule below
-`results/uncertainty_tc_limit.csv`). Nearest training molecule: Tanimoto similarity, Morgan
-fingerprints (radius 2, 2048 bits). The checkpoints, the limits and the training set are read
-from the checkout, not the wheel.
+in no or few training molecules (`ml.reliability.RARE_ELEMENT`), heavy atoms outside the
+training range, no close training analogue (Tanimoto similarity to the nearest training
+molecule below `results/uncertainty_tc_limit.csv`). Nearest training molecule: Tanimoto
+similarity of Morgan fingerprints (`ml.reliability.MORGAN_*`). The checkpoints, the limits
+and the training set are read from the checkout, not the wheel.
 `ml.analysis.uncertainty` uses the same functions.
 
 ```python
