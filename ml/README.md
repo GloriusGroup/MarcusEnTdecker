@@ -28,6 +28,9 @@ results/            what training/ and analysis/ write:
   <split>[_hp-<split>][_seed<seed>]/   model.pt, test_predictions_graph.csv, test_predictions_node.csv
   full/model.pt                 the model trained on all data
   full_seed<seed>/model.pt      the same with the other seeds (`ml.ensemble.SEEDS`)
+                                model.pt of cluster_butina*, oos_*_hp-*, oos_styryl_seed* and
+                                random_42_seed*: on Zenodo (https://doi.org/10.5281/zenodo.23505512),
+                                not in git; extract into results/
   metrics.csv, metrics_random_splits.csv, metrics_seed_ensembles.csv, split_similarity.csv
   uncertainty_*.csv
   hyperparameter_optimization/optuna_results.csv, optuna_results_<split>.csv

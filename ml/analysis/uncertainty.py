@@ -4,7 +4,9 @@ Aleatoric and epistemic uncertainty of the five-seed ensembles, and their traffi
 The light is built on the ensemble spread; with --external also for the full-data ensemble.
 
 Reads   ml/data/training_dataset_full.csv, ml/data/splits/<split>.csv
-        ml/results/<run>[_seed<seed>]/model.pt          the five members of each ensemble
+        ml/results/<run>[_seed<seed>]/model.pt          the five members of each ensemble;
+                                                        the seed models from Zenodo
+                                                        (https://doi.org/10.5281/zenodo.23505512)
         ml/data/model_final.pt, ml/results/full_seed<seed>/model.pt   with --external
         <external>.csv   with --external: columns case, compound_id, label, name, smiles, e.g.
                          benchmark/further_analysis/results/training_overlap/molecules.csv
