@@ -35,7 +35,7 @@ results/            what training/ and analysis/ write:
   full/model.pt                 the model trained on all data
   full_seed<seed>/model.pt      the same with the other seeds (`ml.ensemble.SEEDS`)
                                 in git: data/model_final.pt and full_seed<seed>/model.pt only;
-                                split checkpoints: Zenodo (https://doi.org/10.5281/zenodo.23505512),
+                                split checkpoints: Zenodo (https://doi.org/10.5281/zenodo.25236682),
                                 extract into results/
   metrics.csv, metrics_random_splits.csv, metrics_seed_ensembles.csv, split_similarity.csv
   uncertainty_*.csv
@@ -218,27 +218,6 @@ of his thesis.
 `training/hyperparameter_optimization.py` is the Optuna search; its results are in
 `results/hyperparameter_optimization/`, and `hyperparameters.py` holds trial 55 (lowest
 validation loss). The search on another split writes `optuna_results_<split>.csv`.
-
-## Credit and origin
-
-The model code is Leon Schlosser's work, from
-[le-schlo/pyrates](https://github.com/le-schlo/pyrates), renamed to `ml` and arranged
-into runtime and offline training modules in this repository.
-
-The code was taken at these commits:
-
-| | source | commit | date |
-|---|---|---|---|
-| the model code | branch `fastapi-webapp` | `c7d5fec279a7d05f03bd2a715d66d2e52bab9fd8` | 2026-07-31 |
-| `data/training_dataset_full.csv` | branch `main` | `8b1de3c74b05940c0b0c28d64a2482e2154629d1` | 2026-07-31 |
-
-Upstream's `data/dataset.csv` is carried here as
-`data/training_dataset_full.csv`, byte-identical to upstream.
-
-The runtime code was reorganized into `model/` and `utils/`, with explicit checkpoint
-selection and package-resource loading. The offline training, evaluation and
-hyperparameter-optimization scripts were adapted from Leon Schlosser's research code
-to use this package's dataset and splits.
 
 The models in `results/` and `model_final.pt` were trained in this repository with
 trial 55, the `_hp-<split>` runs with the best trial of `optuna_results_<split>.csv`.

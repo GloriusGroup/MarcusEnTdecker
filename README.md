@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/python-%E2%89%A53.12-blue?logo=python&logoColor=white)
 ![Paper](https://img.shields.io/badge/paper-link%20to%20follow-lightgrey)
-[![Zenodo](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.23505512-blue?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.23505512)
+[![Zenodo](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.25236682-blue?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25236682)
 [![ioChem-BD](https://img.shields.io/badge/ioChem--BD-DFT%20data-blue)](https://doi.org/10.19061/iochem-bd-6-716)
 [![Web app](https://img.shields.io/badge/web%20app-EnTdecker-2ea44f)](https://entdecker.uni-muenster.de)
 
@@ -109,18 +109,13 @@ Tests: `uv run --extra webapp --extra train --group dev pytest`.
 ## Publication
 
 - Current manuscript: publication link to follow
-- Data and archived code: [Zenodo](https://doi.org/10.5281/zenodo.23505512)
+- Data and archived code: [Zenodo](https://doi.org/10.5281/zenodo.25236682)
 - DFT calculations: [ioChem-BD](https://doi.org/10.19061/iochem-bd-6-716)
 - Web application: [EnTdecker](https://entdecker.uni-muenster.de)
 
 If you use this code or data, please cite our manuscript and the original EnTdecker
 publication listed above.
 
-## Credits
-
-The model code is [pyrates](https://github.com/le-schlo/pyrates) by Leon Schlosser, carried
-here as the `entdecker` and `ml` packages; `ml/README.md` records its origin.
-
 ## License
 
-Code: MIT (`LICENSE`). The pyrates model code: MIT (`LICENSE-pyrates`).
+MIT, see `LICENSE`.

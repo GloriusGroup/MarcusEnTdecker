@@ -157,7 +157,7 @@ Hölter, N.; Schlosser, L.; Hümpel, C.; Spierling, L.; Glorius, F. A Hybrid Mac
 and Marcus Theory Approach for Rationalizing and Predicting Triplet Energy Transfer.
 *Manuscript in preparation* (DOI to follow).
 
-Code, models and data: [doi:10.5281/zenodo.23505512](https://doi.org/10.5281/zenodo.23505512).
+Code, models and data: [doi:10.5281/zenodo.25236682](https://doi.org/10.5281/zenodo.25236682).
 
 The model builds on EnTdecker: Schlosser, L.; Rana, D.; Pflüger, P.; Katzenburg, F.;
 Glorius, F. *J. Am. Chem. Soc.* **2024**, *146*, 13266–13275.
@@ -165,5 +165,4 @@ Glorius, F. *J. Am. Chem. Soc.* **2024**, *146*, 13266–13275.
 
 ## License
 
-MIT, see `LICENSE`. The model code is adapted from
-[pyrates](https://github.com/le-schlo/pyrates) by Leon Schlosser, MIT, see `LICENSE-pyrates`.
+MIT, see `LICENSE`.

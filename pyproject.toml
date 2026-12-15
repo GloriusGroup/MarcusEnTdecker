@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "Triplet energies, reorganization energies and Marcus barriers of triplet energy transfer from SMILES"
 readme = "entdecker/README.md"
 license = "MIT"
-license-files = ["LICENSE", "LICENSE-pyrates"]
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 authors = [
     { name = "Niklas Hölter", email = "niklas.hoelter@uni-muenster.de" },
@@ -69,7 +69,7 @@ Homepage = "https://github.com/GloriusGroup/MarcusEnTdecker"
 Source = "https://github.com/GloriusGroup/MarcusEnTdecker"
 Issues = "https://github.com/GloriusGroup/MarcusEnTdecker/issues"
 "Web app" = "https://entdecker.uni-muenster.de"
-Archive = "https://doi.org/10.5281/zenodo.23505512"
+Archive = "https://doi.org/10.5281/zenodo.25236682"
 # PLACEHOLDER: replace with the paper DOI
 Paper = "https://doi.org/10.0000/placeholder"
 
