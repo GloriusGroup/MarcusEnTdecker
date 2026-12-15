@@ -41,9 +41,9 @@ def test_the_default_ensemble_is_model_final_and_the_four_seed_models():
     from entdecker import weights
 
     paths = default_checkpoints()
-    assert [p.parent.name for p in paths] == [
-        "full", "full_seed101", "full_seed143", "full_seed404", "full_seed666"]
-    assert MODEL_FINAL.read_bytes() == paths[0].read_bytes()
+    assert paths[0] == MODEL_FINAL
+    assert [p.parent.name for p in paths[1:]] == [
+        "full_seed101", "full_seed143", "full_seed404", "full_seed666"]
     assert [weights.sha256(p) for p in paths] == [weights.FILES[n] for n in weights.ENSEMBLE]
 
 

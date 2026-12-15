@@ -129,6 +129,7 @@ def test_the_repository_names_are_the_package_modules():
 
 
 def test_checkpoints_pickled_under_ml_load_into_entdecker():
+    """model_final.pt pickles its scaler as ml.utils.molecule_dataset.DualScaler."""
     from entdecker import weights
     from entdecker.model.inference import load_checkpoint
     from entdecker.utils.molecule_dataset import DualScaler

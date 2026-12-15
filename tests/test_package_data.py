@@ -31,8 +31,7 @@ def test_the_training_smiles_are_the_training_dataset_in_order():
 def test_the_checkout_checkpoints_are_the_released_files():
     from entdecker import weights
 
+    assert weights._checkout(weights.MODEL_FINAL) == ML / "data" / "model_final.pt"
     for name in weights.ENSEMBLE:
         path = weights._checkout(name)
         assert path is not None and weights.sha256(path) == weights.FILES[name], name
-    assert (weights.sha256(ML / "data" / "model_final.pt")
-            == weights.FILES[weights.MODEL_FINAL])

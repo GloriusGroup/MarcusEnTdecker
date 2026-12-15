@@ -30,6 +30,9 @@ SCRIPT_MODULES = {p.stem for d in FORBIDDEN_PACKAGES for p in (ROOT / d).rglob("
 # `ml.data`, `new_data/` or a `data:image/png;base64,` URI.
 FORBIDDEN_SEGMENTS = {"data", "benchmark"}
 
+# A package's own resource folder (`ml/data/...`) is not the repository's data/.
+PACKAGE_DIRS = {"entdecker", "ml", "webapp"}
+
 # File names from data/; checked only against path-like literals.
 FORBIDDEN_NAMES = (
     "exp_dataset",
@@ -175,7 +178,8 @@ def test_no_package_reads_data_or_benchmark(path):
     for literal in _string_literals(_tree(path)):
         normalized = literal.replace("\\", "/")
         segments = normalized.split("/")
-        if set(segments) & FORBIDDEN_SEGMENTS:
+        if any(s in FORBIDDEN_SEGMENTS and not (i and segments[i - 1] in PACKAGE_DIRS)
+               for i, s in enumerate(segments)):
             offending.append(literal)
         elif (_looks_like_a_path(normalized)
               and any(name in normalized for name in FORBIDDEN_NAMES)):

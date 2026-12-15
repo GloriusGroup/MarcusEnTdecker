@@ -3,7 +3,8 @@ Model checkpoints: lookup, download and cache.
 
 Order per file:
     1. $ENTDECKER_MODEL_DIR/<file>           local copy, used as is
-    2. ml/results/full[_seed<seed>]          source checkout of the repository
+    2. ml/data/model_final.pt,               source checkout of the repository
+       ml/results/full_seed<seed>/model.pt
     3. <cache>/<WEIGHTS_VERSION>/<file>      earlier download
     4. download from $ENTDECKER_WEIGHTS_URL or WEIGHTS_URL, sha256-checked, into the cache
 
@@ -60,9 +61,11 @@ def cache_dir() -> Path:
 
 def _checkout(name: str) -> Path | None:
     """The file in a source checkout of the repository, if entdecker runs from one."""
-    results = Path(__file__).resolve().parents[1] / "ml" / "results"
-    run = "full" if name == MODEL_FINAL else "full_seed" + name[len("model_seed"):-len(".pt")]
-    path = results / run / "model.pt"
+    root = Path(__file__).resolve().parents[1]
+    if name == MODEL_FINAL:
+        path = root / "ml/data/model_final.pt"
+    else:
+        path = root / f"ml/results/full_seed{name[len('model_seed'):-len('.pt')]}/model.pt"
     return path if path.is_file() else None
 
 

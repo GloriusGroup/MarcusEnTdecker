@@ -51,9 +51,8 @@ uv sync --extra train
 
 ## Inputs
 
-In a checkout, `entdecker.weights` takes the checkpoints from `results/full/model.pt`
-(= `data/model_final.pt`) and `results/full_seed<seed>/model.pt`; an installed package
-downloads them. `entdecker/data/` carries copies of `results/uncertainty_thresholds.csv`,
+In a checkout, `entdecker.weights` takes the checkpoints from `data/model_final.pt` and
+`results/full_seed<seed>/model.pt`; an installed package downloads them. `entdecker/data/` carries copies of `results/uncertainty_thresholds.csv`,
 `results/uncertainty_tc_limit.csv` and the SMILES column of `data/training_dataset_full.csv`;
 `tests/test_package_data.py` checks that they match. Offline training and evaluation use the
 datasets, splits and checkpoints under `ml/`.
