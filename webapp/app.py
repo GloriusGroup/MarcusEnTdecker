@@ -12,12 +12,12 @@ from contextlib import asynccontextmanager
 import matplotlib
 matplotlib.use('Agg')
 
-from ml.ensemble import predict
+from entdecker.ensemble import predict
 from webapp.smiles_utils import is_valid_smiles, canonicalize_smiles, is_single_fragment_smiles, vocabulary_error
 from webapp.plots.spin_population import visualize_density_interactive
 from webapp.plots.plot_modes import plot_mode_distribution_single
 from webapp.photocatalysts import photocatalysts, structure_image
-from ml.energy import marcus_ent
+from entdecker.energy import marcus_ent
 from webapp.plots import marcus_plot
 import matplotlib.pyplot as plt
 
@@ -26,7 +26,7 @@ async def lifespan(app: FastAPI):
     # Pre-load the ensemble and the training fingerprints before serving requests
     print("Pre-warming the ensemble...")
     try:
-        from ml.ensemble import predict as warmup_predict
+        from entdecker.ensemble import predict as warmup_predict
         # Load the cache with methane
         warmup_predict(["C"])
         print("Ensemble cached successfully!")
@@ -50,9 +50,9 @@ def health():
 
 @app.get("/api/reliability")
 def api_reliability():
-    """Flag limits of sigma_epi per graph target (ml.reliability.TARGETS order), kcal/mol, and
-    the limits of the warnings."""
-    from ml.reliability import RARE_ELEMENT, tc_limit, thresholds, training_set
+    """Flag limits of sigma_epi per graph target (entdecker.reliability.TARGETS order),
+    kcal/mol, and the limits of the warnings."""
+    from entdecker.reliability import RARE_ELEMENT, tc_limit, thresholds, training_set
 
     limits = thresholds()
     return {"thresholds": [{"target": row.target, "green_max": float(row.green_max),

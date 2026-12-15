@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
-from ml.model.ffn.mixture_density_network import MDN
-from ml.model.gnn.encoders import *
+from entdecker.model.ffn.mixture_density_network import MDN
+from entdecker.model.gnn.encoders import *
 from torch_geometric.nn import global_add_pool
 
 

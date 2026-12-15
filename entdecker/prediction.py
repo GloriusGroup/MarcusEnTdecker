@@ -1,8 +1,8 @@
 from __future__ import annotations
 from pathlib import Path
 from typing import Sequence
-from ml.model.inference import get_predictions
-import importlib.resources as ir
+from entdecker import weights
+from entdecker.model.inference import get_predictions
 import pandas as pd
 import numpy as np
 import threading
@@ -13,14 +13,14 @@ def collect_results(smiles: list):
     """Collect prediction values"""
 
     with _model_lock:
-        output = get_predictions(smiles, model_path=Path(str(ir.files("ml.data").joinpath("model_final.pt"))), device='cpu', task='all')
+        output = get_predictions(smiles, model_path=weights.path(weights.MODEL_FINAL), device='cpu', task='all')
     graph_output = output['graph']
     node_output = output['node']
 
     return graph_output, node_output
 
 def predict(smiles_list: Sequence[str]) -> pd.DataFrame:
-    """Predict with the deployed model, ml/data/model_final.pt, on the CPU.
+    """Predict with the deployed model, model_final.pt (entdecker.weights), on the CPU.
 
     One row per SMILES, with the columns (energies in kcal/mol):
       - smiles

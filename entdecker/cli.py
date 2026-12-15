@@ -1,18 +1,18 @@
-"""ent-ml: the command line over `ml.predict`.
+"""entdecker: triplet energy transfer from a SMILES string.
 
-    ent-ml predict SMILES ...   triplet energy and both reorganization energies, from the
-                                five-model ensemble (--single: model_final.pt alone)
-    ent-ml rate --quencher ...  driving force, Marcus barrier and k_EnT for one pair, and
-                                the two-gate verdict when the photocatalyst's tau0 is known
-    ent-ml info                 model_final.pt, the ensemble members and the element
-                                vocabulary
+    entdecker predict SMILES ...      triplet energy, both reorganization energies, their
+                                      uncertainties and reliability flags
+    entdecker assess SMILES           driving force, Marcus barrier and k_EnT against one or
+                                      all library photocatalysts
+    entdecker rate --quencher ...     the same for a photocatalyst from your own table
+    entdecker photocatalysts          the photocatalyst library
+    entdecker download                fetch the model weights
+    entdecker info                    model files, checkpoint and element vocabulary
 
-Predictions from the five full-data models (ml.ensemble): mean, sigma_ale, sigma_epi and
-flag per target, then the molecule's flag and warnings; `--nearest` adds the nearest
-training molecule. `--single`: ml/data/model_final.pt alone, sigma_ale only.
-
-Reads SMILES (arguments or file) and a photocatalyst table (path). Writes a table, CSV or
-JSON to stdout or `--out`.
+Predictions from the five full-data models (entdecker.ensemble): mean, sigma_ale, sigma_epi
+and flag per target, then the molecule's flag and warnings; `--nearest` adds the nearest
+training molecule. `--single`: model_final.pt alone, sigma_ale only. Output: a table, CSV
+or JSON to stdout or `--out`. `ent-ml` is the same command.
 """
 
 from __future__ import annotations
@@ -27,7 +27,9 @@ import math
 import sys
 from pathlib import Path
 
-from ml.predict import RatePredictor, photocatalyst_properties
+from entdecker.rates import RatePredictor, photocatalyst_properties
+
+PROG = "entdecker"
 
 
 def _valid(smiles: list[str]) -> list[str]:
@@ -124,35 +126,75 @@ def _rate(args) -> None:
     _emit([row], args.format, args.out)
 
 
-def _info(args) -> None:
-    import importlib.resources as ir
+def _assess(args) -> None:
+    from entdecker import api
+    from entdecker.library import photocatalysts
 
-    import torch
+    quencher = _valid([args.quencher])[0]
+    ids = [args.photocatalyst] if args.photocatalyst else list(photocatalysts()["id"])
+    ensemble = not args.single
+    with _quiet_model():
+        q = RatePredictor(ensemble=ensemble).properties([quencher])[0]
+        results = [api.assess(q, pc, tau0_ns=args.tau0, ensemble=ensemble) for pc in ids]
+    rows = []
+    for result in results:
+        row = {"photocatalyst": result.photocatalyst, "quencher": result.quencher,
+               "dG_kcal": result.dG_kcal, "dG_barrier_kcal": result.dG_barrier_kcal,
+               "k_ent": result.k_ent}
+        if result.two_gate is not None:
+            row |= {"t_pc_kcal": result.t_pc_kcal, "two_gate": result.two_gate}
+        if ensemble:
+            row |= {"flag": q.flag, "warnings": q.warnings}
+        rows.append(row)
+    _emit(rows, args.format, args.out)
+
+
+def _photocatalysts(args) -> None:
+    from entdecker.library import photocatalysts
+
+    table = photocatalysts()
+    rows = [{k: ("" if v is None or (isinstance(v, float) and math.isnan(v)) else v)
+             for k, v in row.items()} for row in table.to_dict("records")]
+    _emit(rows, args.format, args.out)
+
+
+def _download(args) -> None:
+    from entdecker import weights
+
+    names = [weights.MODEL_FINAL] if args.single else list(weights.ENSEMBLE)
+    for name in names:
+        print(f"{name}  {weights.path(name)}")
+
+
+def _info(args) -> None:
     from rdkit.Chem import GetPeriodicTable
 
-    from ml.utils.graph_construction import ATOM_FEATURES
+    from entdecker import weights
+    from entdecker.utils.graph_construction import ATOM_FEATURES
 
-    path = Path(str(ir.files("ml.data").joinpath("model_final.pt")))
-    checkpoint = torch.load(path, map_location="cpu", weights_only=False)
+    print(f"cache       {weights.cache_dir()}")
+    path = weights.locate(weights.MODEL_FINAL)
+    if path is not None:
+        from entdecker.model.inference import load_checkpoint
+
+        checkpoint = load_checkpoint(path, map_location="cpu")
+        print(f"checkpoint  {weights.MODEL_FINAL}  {path}")
+        for key, label in (("hyperparameters", "hyperparams"), ("split", "split"),
+                           ("seed", "seed"), ("epoch", "epoch"), ("val_loss", "val loss")):
+            value = checkpoint.get(key)
+            if value is None or (isinstance(value, float) and math.isnan(value)):
+                continue  # full-data model: no val loss
+            print(f"{label:<11} {value}")
+    for name in weights.ENSEMBLE:
+        found = weights.locate(name)
+        print(f"ensemble    {name}  {found if found else '(not downloaded)'}")
     elements = GetPeriodicTable()
-
-    from ml.ensemble import default_checkpoints
-
-    print(f"checkpoint  {path}")
-    for key, label in (("hyperparameters", "hyperparams"), ("split", "split"),
-                       ("seed", "seed"), ("epoch", "epoch"), ("val_loss", "val loss")):
-        value = checkpoint.get(key)
-        if value is None or (isinstance(value, float) and math.isnan(value)):
-            continue  # full-data model: no val loss
-        print(f"{label:<11} {value}")
-    for member in default_checkpoints():
-        print(f"ensemble    {member}" + ("" if member.is_file() else "  (missing)"))
     print("elements    " + " ".join(elements.GetElementSymbol(z)
                                     for z in ATOM_FEATURES["atomic_num"]))
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="ent-ml", description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(prog=PROG, description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
 
     shared = argparse.ArgumentParser(add_help=False)
@@ -172,6 +214,16 @@ def build_parser() -> argparse.ArgumentParser:
                               "similarity (ensemble only)")
     predict.set_defaults(run=_predict)
 
+    assess = commands.add_parser("assess", parents=[shared],
+                                 help="driving force, barrier and k_EnT against library "
+                                      "photocatalysts")
+    assess.add_argument("quencher", metavar="SMILES")
+    assess.add_argument("--photocatalyst", metavar="ID",
+                        help="library id (PC1-PC27, OPC1-OPC8) or SMILES; default: all")
+    assess.add_argument("--tau0", type=float, metavar="NS",
+                        help="excited-state lifetime in ns, for the two-gate verdict")
+    assess.set_defaults(run=_assess)
+
     rate = commands.add_parser("rate", parents=[shared],
                                help="rate constant for one photocatalyst-quencher pair, "
                                     "from the ensemble means (--single: model_final.pt)")
@@ -185,8 +237,16 @@ def build_parser() -> argparse.ArgumentParser:
                            "two-gate verdict; overrides a `tau0 / ns` column of the table")
     rate.set_defaults(run=_rate)
 
-    info = commands.add_parser("info", help="model_final.pt, the ensemble members and the "
-                                            "element vocabulary")
+    library = commands.add_parser("photocatalysts", help="the photocatalyst library")
+    library.add_argument("--format", choices=("table", "csv", "json"), default="table")
+    library.add_argument("--out", metavar="PATH", help="write here instead of to stdout")
+    library.set_defaults(run=_photocatalysts)
+
+    download = commands.add_parser("download", help="fetch the model weights into the cache")
+    download.add_argument("--single", action="store_true", help="model_final.pt only")
+    download.set_defaults(run=_download)
+
+    info = commands.add_parser("info", help="model files, checkpoint and element vocabulary")
     info.set_defaults(run=_info)
 
     return parser
@@ -197,9 +257,9 @@ def main(argv: list[str] | None = None) -> None:
     try:
         args.run(args)
     except KeyError as exc:
-        sys.exit(f"ent-ml: {exc.args[0]}")
+        sys.exit(f"{PROG}: {exc.args[0]}")
     except (OSError, ValueError) as exc:
-        sys.exit(f"ent-ml: {exc}")
+        sys.exit(f"{PROG}: {exc}")
 
 
 if __name__ == "__main__":

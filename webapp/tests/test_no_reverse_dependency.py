@@ -1,10 +1,10 @@
-"""Dependency rules: webapp imports ml; ml never imports webapp.
+"""Dependency rules: webapp and ml import entdecker; entdecker imports neither.
 
-- `ml` never imports `webapp`.
-- Neither package imports or reads anything under `data/` or `benchmark/`; resources
-  (`ml/data/model_final.pt`, `webapp/data/`) via `importlib.resources`.
-- `ml.training` and `ml.analysis` (not in the wheel) are imported by nothing else in `ml` or
-  `webapp`.
+- `entdecker` never imports `ml` or `webapp`; `ml` never imports `webapp`.
+- No package imports or reads anything under `data/` or `benchmark/`; resources
+  (`entdecker/data/`, `webapp/data/`) via `importlib.resources`.
+- `ml.training` and `ml.analysis` (not in the wheel) are imported by nothing else in
+  `entdecker`, `ml` or `webapp`.
 """
 
 from __future__ import annotations
@@ -62,8 +62,9 @@ def _ids(paths):
     return [p.relative_to(ROOT).as_posix() for p in paths]
 
 
-ML_MODULES = _modules("ml")
-ALL_MODULES = _modules("ml", "webapp")
+PACKAGE_MODULES = _modules("entdecker")
+ML_MODULES = _modules("entdecker", "ml")
+ALL_MODULES = _modules("entdecker", "ml", "webapp")
 RUNTIME_MODULES = [p for p in ALL_MODULES
                    if p.relative_to(ROOT).parts[:2] not in {("ml", "training"), ("ml", "analysis")}]
 
@@ -126,6 +127,16 @@ def _looks_like_a_path(literal):
     return "/" in literal or "\\" in literal or literal.lower().endswith(DATA_SUFFIXES)
 
 
+@pytest.mark.parametrize("path", PACKAGE_MODULES, ids=_ids(PACKAGE_MODULES))
+def test_the_package_never_imports_the_repository(path):
+    """entdecker stands alone: it imports neither ml nor webapp."""
+    offending = _imported_roots(_tree(path)) & {"ml", "webapp"}
+    assert not offending, (
+        f"{path.relative_to(ROOT).as_posix()} imports {sorted(offending)}, which is not "
+        f"in the wheel."
+    )
+
+
 @pytest.mark.parametrize("path", ML_MODULES, ids=_ids(ML_MODULES))
 def test_ml_never_imports_webapp(path):
     """ml never imports webapp."""
@@ -172,7 +183,7 @@ def test_no_package_reads_data_or_benchmark(path):
     assert not offending, (
         f"{path.relative_to(ROOT).as_posix()} names {offending}, which reaches into "
         f"data/ or benchmark/. Package resources belong inside the package and are "
-        f"read with importlib.resources -- see ml/prediction.py."
+        f"read with importlib.resources -- see entdecker/reliability.py."
     )
 
 

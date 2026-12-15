@@ -83,8 +83,8 @@ PAIR = {"pc_adiabatic_E_T": 65.7, "pc_lambda_S0_T1": 10.3, "pc_lambda_T1_S0": 8.
 
 
 def test_marcus_pairs_the_lambdas_as_ml_energy_does(client):
-    """lambda_forward = lambda_T1_S0(PC) + lambda_S0_T1(Q), as in ml.energy."""
-    from ml.energy.marcus_ent import _compute_marcus_core
+    """lambda_forward = lambda_T1_S0(PC) + lambda_S0_T1(Q), as in entdecker.energy."""
+    from entdecker.energy.marcus_ent import _compute_marcus_core
 
     expected = _compute_marcus_core(65.7, 10.3, 8.3, 58.0, 9.0, 7.0)
     result = client.post("/api/marcus/compute", json=PAIR).json()
@@ -150,7 +150,7 @@ def test_one_unencodable_molecule_does_not_fail_the_batch(client, monkeypatch):
 
 
 def test_the_flag_limits_come_from_the_thresholds_file(client):
-    from ml.reliability import thresholds
+    from entdecker.reliability import thresholds
 
     limits = client.get("/api/reliability").json()["thresholds"]
     expected = thresholds()
@@ -160,13 +160,13 @@ def test_the_flag_limits_come_from_the_thresholds_file(client):
 
 
 def test_the_tc_limit_comes_from_its_file(client):
-    from ml.reliability import tc_limit
+    from entdecker.reliability import tc_limit
 
     assert client.get("/api/reliability").json()["tc_limit"] == tc_limit()
 
 
 def test_the_warning_limits_come_from_the_code_and_the_training_set(client):
-    from ml.reliability import RARE_ELEMENT, training_set
+    from entdecker.reliability import RARE_ELEMENT, training_set
 
     body = client.get("/api/reliability").json()
     assert body["rare_element"] == RARE_ELEMENT

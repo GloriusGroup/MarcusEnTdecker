@@ -1,8 +1,11 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
 from rdkit import Chem
 
+import ml
 from ml import reliability
 
 
@@ -96,7 +99,7 @@ def test_the_packaged_training_set_matches_the_analysis():
         f"element Se not in training; no close training analogue (Tc = 0.364 < {limit:.3f})",
         f"2 heavy atoms; no close training analogue (Tc = 0.167 < {limit:.3f})"]
 
-    external = pd.read_csv(reliability.THRESHOLDS.parent / "uncertainty_external.csv")
+    external = pd.read_csv(Path(ml.__file__).parent / "results" / "uncertainty_external.csv")
     rows = external.head(10)
     neighbours = reliability.nearest(rows["smiles"].tolist())
     assert [s for s, _ in neighbours] == rows["nn_training_smiles"].tolist()

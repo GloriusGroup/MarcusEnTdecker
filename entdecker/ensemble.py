@@ -1,17 +1,17 @@
 """
 The five full-data models as one ensemble.
 
-    from ml.ensemble import predict
-    predict(["c1ccccc1"])     # the columns of ml.prediction.predict, plus the ones below
+    from entdecker.ensemble import predict
+    predict(["c1ccccc1"])     # the columns of entdecker.prediction.predict, plus the ones below
 
-    from ml.predict import RatePredictor
+    from entdecker.rates import RatePredictor
     RatePredictor(ensemble=True).predict(photocatalyst, quencher)
 
-    ent-ml predict SMILES ...            ensemble (default)
-    ent-ml predict --single SMILES ...   ml/data/model_final.pt alone
+    entdecker predict SMILES ...            ensemble (default)
+    entdecker predict --single SMILES ...   model_final.pt alone
 
-Members: ml/data/model_final.pt (seed 42) and ml/results/full_seed<seed>/model.pt. Not in
-the installed package; outside a checkout, pass `checkpoints=`.
+Members: model_final.pt (seed 42) and model_seed<seed>.pt, located or downloaded by
+entdecker.weights; or pass `checkpoints=`.
 
 Equal-weight mixture of the M members' Gaussian mixtures (weights / M), with member mean m_i
 and mixture SD s_i:
@@ -22,22 +22,19 @@ and mixture SD s_i:
     sigma_tot  = sqrt(sigma_ale^2 + sigma_epi^2)     `<target>_uncertainty`
 
 Added columns per graph target: `<target>_sigma_ale`, `_sigma_epi`, `_flag` (green, yellow,
-red; ml.reliability); then `flag` (the worst target) and `warnings`; with `nearest=True` also
+red; entdecker.reliability); then `flag` (the worst target) and `warnings`; with `nearest=True` also
 `nearest_smiles` and `nearest_tanimoto`.
 """
 
 from __future__ import annotations
 
-import importlib.resources as ir
 import threading
 from pathlib import Path
 from typing import Iterable
 
 import numpy as np
 
-RESULTS = Path(str(ir.files("ml"))) / "results"
-MODEL_FINAL = Path(str(ir.files("ml.data").joinpath("model_final.pt")))
-SEEDS = (101, 143, 404, 666)
+from entdecker.weights import SEEDS  # noqa: F401
 BATCH_SIZE = 48
 
 #: Column names of the graph targets in the prediction table, in model output order.
@@ -45,20 +42,21 @@ GRAPH_COLUMNS = ("triplet_energy_adiabatic", "lamda_S_T", "lamda_T_S")
 
 
 def default_checkpoints() -> list[Path]:
-    """model_final.pt and the four seed models."""
-    return [MODEL_FINAL] + [RESULTS / f"full_seed{seed}" / "model.pt" for seed in SEEDS]
+    """model_final.pt and the four seed models, downloaded on first use."""
+    from entdecker import weights
+
+    return weights.ensemble_paths()
 
 
 def require_checkout(checkpoints: Iterable[Path]) -> None:
     """FileNotFoundError naming the checkpoints and reliability files that are absent."""
-    from ml.reliability import TC_LIMIT, THRESHOLDS, TRAINING
+    from entdecker.reliability import TC_LIMIT, THRESHOLDS, TRAINING
 
     missing = [str(p) for p in [*checkpoints, THRESHOLDS, TC_LIMIT, TRAINING]
                if not Path(p).is_file()]
     if missing:
         raise FileNotFoundError(
-            "the ensemble needs a repository checkout; missing " + ", ".join(missing)
-            + " (ent-ml --single or ml.prediction.predict use model_final.pt alone)")
+            "missing " + ", ".join(missing))
 
 
 def combine(outputs: list[dict]) -> dict:
@@ -76,12 +74,12 @@ def combine(outputs: list[dict]) -> dict:
 
 
 def _member(head: dict) -> dict:
-    """One head of ml.model.inference.predict as combine() takes it."""
+    """One head of entdecker.model.inference.predict as combine() takes it."""
     return {"mean": head["predictions"], "sd": head["uncertainties"], **head["mdn_params"]}
 
 
 def _head(combined: dict) -> dict:
-    """A combined head shaped as ml.model.inference.predict's, for ml.prediction.frame."""
+    """A combined head shaped as entdecker.model.inference.predict's, for entdecker.prediction.frame."""
     return {"predictions": combined["mean"],
             "uncertainties": np.sqrt(combined["aleatoric"] ** 2 + combined["spread"] ** 2),
             "mdn_params": {k: combined[k] for k in ("mu", "sigma", "pi")}}
@@ -101,13 +99,11 @@ class Ensemble:
         self._lock = threading.Lock()
 
     def _load(self, smiles: list[str]) -> list[tuple]:
-        import torch
-
-        from ml.model.inference import build_model
+        from entdecker.model.inference import build_model, load_checkpoint
 
         members = []
         for path in self.checkpoints:
-            checkpoint = torch.load(path, map_location=self.device, weights_only=False)
+            checkpoint = load_checkpoint(path, map_location=self.device)
             model = build_model(checkpoint, self.device, smiles, batch_size=BATCH_SIZE)
             members.append((model, checkpoint["scaler"], checkpoint["model_config"]))
         return members
@@ -116,8 +112,8 @@ class Ensemble:
         """combine() of the graph and the node head."""
         from torch.utils.data import DataLoader
 
-        from ml.model.inference import predict
-        from ml.utils.molecule_dataset import MoleculeDataset, collate_fn
+        from entdecker.model.inference import predict
+        from entdecker.utils.molecule_dataset import MoleculeDataset, collate_fn
 
         smiles = list(smiles)
         with self._lock:
@@ -132,9 +128,9 @@ class Ensemble:
         return {head: combine([_member(r[head]) for r in results]) for head in ("graph", "node")}
 
     def predict(self, smiles: Iterable[str], nearest: bool = False):
-        """The table of ml.prediction.predict with the ensemble, plus the reliability columns."""
-        from ml.prediction import frame
-        from ml.reliability import LIGHTS, assess, target_lights, thresholds
+        """The table of entdecker.prediction.predict with the ensemble, plus the reliability columns."""
+        from entdecker.prediction import frame
+        from entdecker.reliability import LIGHTS, assess, target_lights, thresholds
 
         smiles = list(smiles)
         out = self.outputs(smiles)

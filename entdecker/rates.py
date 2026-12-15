@@ -1,10 +1,10 @@
 """
 Python API for triplet energy transfer rates from structure.
 
-    from ml.predict import RatePredictor, photocatalyst_properties
+    from entdecker.rates import RatePredictor, photocatalyst_properties
 
-    predictor = RatePredictor()                 # ml/data/model_final.pt
-    predictor = RatePredictor(ensemble=True)    # the five full-data models, ml.ensemble
+    predictor = RatePredictor()                 # model_final.pt
+    predictor = RatePredictor(ensemble=True)    # the five full-data models, entdecker.ensemble
     result = predictor.predict(photocatalyst=photocatalyst_properties(pc_table, 1),
                                quencher=Q_SMILES)
 
@@ -16,12 +16,12 @@ Python API for triplet energy transfer rates from structure.
     result.uncertainty      from the mixture density network (ensemble: aleatoric and
                             epistemic)
 
-`ml.cli` wraps these calls as the `ent-ml` command.
+`entdecker.cli` wraps these calls as the `entdecker` command.
 
-    ml.prediction.predict(smiles)   graph -> E_T, lambda_S_T, lambda_T_S
-    ml.ensemble.predict(smiles)     the same from the ensemble, with reliability flags
-    ml.energy.marcus_ent            properties -> dG, dG barrier
-    ml.energy.two_gate              tau0 -> t_PC, two-gate verdict, k_-d/nu
+    entdecker.prediction.predict(smiles)   graph -> E_T, lambda_S_T, lambda_T_S
+    entdecker.ensemble.predict(smiles)     the same from the ensemble, with reliability flags
+    entdecker.energy.marcus_ent            properties -> dG, dG barrier
+    entdecker.energy.two_gate              tau0 -> t_PC, two-gate verdict, k_-d/nu
     RatePredictor._encounter_rate   barrier -> k
 
 Rate:
@@ -215,7 +215,7 @@ TARGET_COLUMNS = {"E_T": "triplet_energy_adiabatic", "lambda_S_T": "lamda_S_T",
 
 
 def _reliability(row) -> dict:
-    """The ensemble fields of MolecularProperties from a row of ml.ensemble.predict."""
+    """The ensemble fields of MolecularProperties from a row of entdecker.ensemble.predict."""
     return {"sigma_ale": {k: float(row[f"{c}_sigma_ale"]) for k, c in TARGET_COLUMNS.items()},
             "sigma_epi": {k: float(row[f"{c}_sigma_epi"]) for k, c in TARGET_COLUMNS.items()},
             "target_flags": {k: row[f"{c}_flag"] for k, c in TARGET_COLUMNS.items()},
@@ -229,7 +229,7 @@ class RatePredictor:
     """EnT rate constants for photocatalyst-quencher pairs.
 
     The model loads on the first prediction; properties are cached per SMILES.
-    `ensemble=True`: the five full-data models (ml.ensemble) instead of model_final.pt;
+    `ensemble=True`: the five full-data models (entdecker.ensemble) instead of model_final.pt;
     `nearest=True` adds the nearest training molecule.
     """
 
@@ -255,11 +255,11 @@ class RatePredictor:
 
         if missing:
             if self.ensemble:
-                from ml.ensemble import predict as _ensemble_predict
+                from entdecker.ensemble import predict as _ensemble_predict
 
                 frame = _ensemble_predict(missing, nearest=self.nearest)
             else:
-                from ml.prediction import predict as _predict
+                from entdecker.prediction import predict as _predict
 
                 frame = _predict(missing)
             for _, row in frame.iterrows():
@@ -299,11 +299,11 @@ class RatePredictor:
         return [self._rate(resolve(pc), resolve(q)) for pc, q in pairs]
 
     def _rate(self, pc: MolecularProperties, q: MolecularProperties) -> RatePrediction:
-        from ml.energy.eyring import eyring_equation
-        from ml.energy.marcus_ent import (
+        from entdecker.energy.eyring import eyring_equation
+        from entdecker.energy.marcus_ent import (
             calculate_driving_force_and_barrier,
         )
-        from ml.energy.two_gate import lifetime_barrier, quenches as two_gate_quenches
+        from entdecker.energy.two_gate import lifetime_barrier, quenches as two_gate_quenches
 
         dG, barrier, barrier_reverse = calculate_driving_force_and_barrier(
             pc_adiabatic_E_T=pc.E_T,
@@ -345,7 +345,7 @@ class RatePredictor:
 
     def _encounter_rate(self, dG: float, barrier: float) -> float:
         """k_diff / (1 + exp(dG/RT) + (k_-d/nu) exp(barrier/RT)), guarded against overflow."""
-        from ml.energy.two_gate import escape_over_frequency
+        from entdecker.energy.two_gate import escape_over_frequency
 
         rt = R_KCAL * self.temperature
         escape_over_nu = escape_over_frequency(temperature=self.temperature,
@@ -360,7 +360,7 @@ class RatePredictor:
 
     @staticmethod
     def _is_symmetric(pc: MolecularProperties, q: MolecularProperties) -> bool:
-        """Whether ml.energy.marcus_ent uses the symmetric approximation."""
+        """Whether entdecker.energy.marcus_ent uses the symmetric approximation."""
         forward = pc.lambda_T_S + q.lambda_S_T
         reverse = pc.lambda_S_T + q.lambda_T_S
         dG = q.E_T - pc.E_T

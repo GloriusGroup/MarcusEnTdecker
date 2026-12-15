@@ -1,5 +1,5 @@
 import torch
-from ml.model.ffn.mdn_utils import compute_mixture_mean
+from entdecker.model.ffn.mdn_utils import compute_mixture_mean
 
 def mdn_loss(mu, sigma, pi, target):
     target = target.unsqueeze(-1)

@@ -1,77 +1,93 @@
 [build-system]
-requires = ["setuptools==84.0.0"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "kinetics-ent"
-version = "0.1.0"
-description = "Data, benchmarks and models for triplet energy transfer kinetics"
-readme = "README.md"
+name = "entdecker"
+version = "1.0.0"
+description = "Triplet energies, reorganization energies and Marcus barriers of triplet energy transfer from SMILES"
+readme = "entdecker/README.md"
+# license: to be set (SPDX expression) together with a LICENSE file
 requires-python = ">=3.12"
 authors = [
-    { name = "Niklas Hölter" },
-    { name = "Leon Schlosser" },
+    { name = "Niklas Hölter", email = "niklas.hoelter@uni-muenster.de" },
+    { name = "Leon Schlosser", email = "leon.schlosser@uni-muenster.de" },
+    { name = "Frank Glorius", email = "glorius@uni-muenster.de" },
 ]
-
-# Deliberately empty. The scripts under data/ and benchmark/ declare their own
-# dependencies in a PEP 723 header and run standalone under `uv run`, so nothing has to
-# be installed to reproduce them. The two data scripts that call the ml package
-# (quencher_ml.py, quencher_ml_timing.py) run with the ml extra instead.
-dependencies = []
+keywords = [
+    "energy transfer",
+    "triplet energy",
+    "reorganization energy",
+    "Marcus theory",
+    "photocatalysis",
+    "machine learning",
+    "graph neural network",
+    "cheminformatics",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "rdkit>=2024.3",
+    "scikit-learn>=1.6",
+    "joblib>=1.3",
+    "torch>=2.2",
+    "torch-geometric>=2.5",
+    "openpyxl>=3.1",
+]
 
 [project.optional-dependencies]
-# The `ml` package: the graph MDN, its training, evaluation and hyperparameter
-# optimization (optuna), its inference, and the prediction API and CLI built on them.
-# A multi-gigabyte tree, which is why it is optional -- the data pipeline and the
-# benchmark never need it.
-#
-#   uv sync --extra ml
-ml = [
-    "numpy==2.4.2",
-    "pandas==2.3.3",
-    "scipy==1.18.1",
-    "matplotlib==3.10.8",
-    "rdkit==2025.9.4",
-    "scikit-learn==1.8.0",
-    "joblib==1.6.0",
-    "torch==2.5.1",
-    "torch-geometric==2.7.0",
-    "openpyxl==3.1.5",
-    "optuna==4.7.0",
+# Training and analysis under ml/ (repository checkout only).
+train = ["scipy>=1.11", "matplotlib>=3.8", "optuna>=4.0"]
+# Former name of the training extra, used by the scripts under data/.
+ml = ["entdecker[train]"]
+# The EnTdecker web application under webapp/ (repository checkout only).
+webapp = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.7",
+    "plotly>=5.20",
+    "pillow>=10.0",
+    "matplotlib>=3.8",
+    "scipy>=1.11",
 ]
 
-# The `webapp` package: EnTdecker. It is a consumer of `ml`, so it takes that extra
-# whole and adds only what serving the page needs.
-#
-#   uv sync --extra webapp
-webapp = [
-    "kinetics-ent[ml]",
-    "fastapi==0.135.2",
-    "uvicorn[standard]==0.42.0",
-    "pydantic==2.13.5",
-    "plotly==6.6.0",
-    "pillow==12.3.0",
-]
+[project.urls]
+Homepage = "https://github.com/GloriusGroup/MarcusEnTdecker"
+Source = "https://github.com/GloriusGroup/MarcusEnTdecker"
+Issues = "https://github.com/GloriusGroup/MarcusEnTdecker/issues"
+"Web app" = "https://entdecker.uni-muenster.de"
+Archive = "https://doi.org/10.5281/zenodo.23505512"
+# PLACEHOLDER: replace with the paper DOI
+Paper = "https://doi.org/10.0000/placeholder"
 
 [project.scripts]
-ent-ml = "ml.cli:main"
+entdecker = "entdecker.cli:main"
+ent-ml = "entdecker.cli:main"
 
 [dependency-groups]
-dev = [
-    "httpx==0.28.1",
-    "pytest==9.0.2",
-]
+dev = ["pytest>=8", "httpx>=0.27", "build>=1.2", "twine>=5"]
 
-# ml/ and webapp/ are the two packages. Everything else in the tree -- data/,
-# benchmark/, reproduce.py -- is scripts, and neither package may reach into them.
+[tool.setuptools]
+# Editable installs put the repository root on sys.path, so ml/ and webapp/ import as well.
+package-dir = { "" = "." }
+
 [tool.setuptools.packages.find]
-include = ["ml*", "webapp*"]
-exclude = ["ml.tests*", "ml.training*", "ml.analysis*", "webapp.tests*", "webapp.deploy*"]
+include = ["entdecker*"]
 
 [tool.setuptools.package-data]
-"ml.data" = ["model_final.pt"]
-"webapp.data" = ["photocatalysts.csv", "pc_structures/*.png"]
-"webapp" = ["templates/*.html", "static/**/*"]
+entdecker = ["py.typed", "data/*.csv"]
 
 [tool.pytest.ini_options]
-testpaths = ["ml/tests", "webapp/tests"]
+testpaths = ["tests", "ml/tests", "webapp/tests"]
