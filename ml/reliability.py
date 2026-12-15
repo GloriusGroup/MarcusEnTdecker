@@ -2,7 +2,7 @@
 Reliability of a prediction: traffic light from the ensemble spread, rule warnings and the
 nearest training molecule.
 
-    from ml.reliability import flags, rule_warnings, nearest
+    from ml.reliability import assess, lights, thresholds, tc_limit
 
 Light per graph target: green <= p90, yellow <= p99, red above, of the spread of the
 random_42 ensemble on its validation set (ml/results/uncertainty_thresholds.csv, written by
