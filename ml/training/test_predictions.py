@@ -12,8 +12,6 @@ Writes  ml/results/<split>/test_predictions_graph.csv   one row per test molecul
 
 A seeded or retuned run (train.py --seed/--tuned-on) keeps its checkpoint and predictions in its
 own run folder; the predictions are for the test set of the underlying split.
-
-Adapted from Leon Schlosser's test-prediction and training scripts.
 """
 
 import argparse
@@ -44,7 +42,7 @@ def run_dir(split, tuned_on=None, seed=None):
 
 
 def load_dataset():
-    """The training dataset, with spin populations parsed as Leon's `compute_targets` does."""
+    """The training dataset, with spin populations parsed to lists."""
     data = pd.read_csv(DATASET)
     data["spin_population"] = data["spin_population"].apply(
         lambda x: ast.literal_eval(x) if isinstance(x, str) else x)

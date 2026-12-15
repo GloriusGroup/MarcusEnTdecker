@@ -1,5 +1,5 @@
 """
-Hyperparameters of the graph MDN: trial 55 (lowest validation loss) of Leon Schlosser's
+Hyperparameters of the graph MDN: trial 55 (lowest validation loss) of the
 Optuna search, ml/results/hyperparameter_optimization/optuna_results.csv.
 
 `tuned_hyperparameters` reads the best trial of a search on another split instead,

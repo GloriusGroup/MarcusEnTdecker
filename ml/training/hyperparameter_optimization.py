@@ -10,8 +10,6 @@ Writes  ml/results/hyperparameter_optimization/optuna_results.csv   one row per 
 
 Objective: lowest validation loss of a trial; median pruner. Running it on random_42 overwrites
 optuna_results.csv, whose trial 55 hyperparameters.py holds.
-
-Adapted from Leon Schlosser's hyperparameter-optimization script.
 """
 
 import optuna

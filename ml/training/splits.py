@@ -11,7 +11,7 @@ Writes  ml/data/splits/random_<seed>.csv   80:10:10 random split, one per seed
 
 Split file: one row per molecule in dataset order, columns `idx`, `split` (train/val/test).
 
-The random and styryl procedures are Leon Schlosser's, taken from his training scripts:
+Procedures:
 
 - random: `train_test_split` (test_size 0.2, the seed), then a second one with the same seed
   halves that into val and test.
@@ -56,7 +56,7 @@ MORGAN_BITS = 2048
 
 
 def random_split(n, seed):
-    """Train, validation and test indices of n molecules, as Leon's training script draws them."""
+    """Seeded train, validation and test indices of n molecules."""
     train_idx, temp_idx = train_test_split(range(n), test_size=0.2, random_state=seed)
     val_idx, test_idx = train_test_split(temp_idx, test_size=0.5, random_state=seed)
     return train_idx, val_idx, test_idx
@@ -85,7 +85,7 @@ def in_family(smiles, family="styryl"):
 
 
 def oos_split(smiles, seed=OOS_SEED, train_fraction=OOS_TRAIN_FRACTION, family="styryl"):
-    """Family molecules -> test; the rest shuffled and cut train/val, as in Leon's OOS script."""
+    """Family molecules -> test; the rest shuffled and cut train/val."""
     held_out = in_family(smiles, family)
     tmp_idx = np.flatnonzero(~held_out).tolist()
     test_idx = np.flatnonzero(held_out).tolist()

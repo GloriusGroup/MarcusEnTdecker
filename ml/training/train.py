@@ -29,8 +29,6 @@ hyperparameters from hyperparameters.py. Python, numpy and torch are seeded with
 seed (42 for oos_*, cluster_* and `full`); GPU runs are not bit-reproducible. `full`: all
 molecules, no early stopping, epochs = median best epoch of the five random-split runs, last
 epoch kept.
-
-Adapted from Leon Schlosser's training script.
 """
 
 import argparse

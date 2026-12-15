@@ -212,8 +212,7 @@ returns positional train, validation and test indices.
 | `oos_vinyl_imine_alkyne` | `[a][CX3]=[CX3,NX2]` or `[a]C#C` | as `oos_styryl` |
 | `cluster_butina` | whole Butina clusters (Morgan r = 2, 2048 bits, Tanimoto ≥ 0.3), ≥ 10 % | ≥ 10 % val, rest train; clusters shuffled with seed 42 |
 
-The random and styryl procedures are Leon's own; the styryl split is the out-of-sample split
-of his thesis.
+The family splits are nested.
 
 `training/hyperparameter_optimization.py` is the Optuna search; its results are in
 `results/hyperparameter_optimization/`, and `hyperparameters.py` holds trial 55 (lowest
