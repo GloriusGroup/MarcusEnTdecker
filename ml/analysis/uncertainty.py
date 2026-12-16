@@ -12,7 +12,8 @@ Reads   ml/data/training_dataset_full.csv, ml/data/splits/<split>.csv
                          benchmark/further_analysis/results/training_overlap/molecules.csv
 Writes  ml/results/uncertainty_calibration.csv   per ensemble, model (ensemble, single) and
                                                  target: Spearman rho of |error| with the
-                                                 aleatoric and the epistemic SD, coverage of
+                                                 aleatoric and the epistemic SD and with
+                                                 nn_tc (graph targets), coverage of
                                                  the central 1 and 2 sigma intervals, MAE of
                                                  the most and least certain decile
         ml/results/uncertainty_thresholds.csv    per graph target: green and yellow limits of
@@ -106,8 +107,8 @@ def decile_maes(abs_error, unc):
     return lowest.mean(), highest.mean()
 
 
-def calibration(y, mean, aleatoric, spread, cdf):
-    """One target: y, mean, aleatoric and epistemic SD (None: single model) and F(y)."""
+def calibration(y, mean, aleatoric, spread, cdf, tc=None):
+    """One target: y, mean, aleatoric and epistemic SD (None: single model), F(y) and nn_tc."""
     abs_error = np.abs(mean - y)
     total = aleatoric if spread is None else np.sqrt(aleatoric ** 2 + spread ** 2)
     most, least = decile_maes(abs_error, total)
@@ -115,6 +116,7 @@ def calibration(y, mean, aleatoric, spread, cdf):
             "rho_abs_error_aleatoric": spearmanr(abs_error, aleatoric).statistic,
             "rho_abs_error_epistemic": (np.nan if spread is None
                                         else spearmanr(abs_error, spread).statistic),
+            "rho_abs_error_tc": np.nan if tc is None else spearmanr(abs_error, tc).statistic,
             "within_1_sigma": np.mean(np.abs(cdf - 0.5) <= norm.cdf(1) - 0.5),
             "within_2_sigma": np.mean(np.abs(cdf - 0.5) <= norm.cdf(2) - 0.5),
             "mae_most_certain_decile": most,
@@ -149,18 +151,20 @@ def analyse(data, cache=None):
     calib, light_rows = [], []
     for run in ENSEMBLES:
         p = ensemble_predictions(run, data, "test", cache)
+        nn_tc = nearest_tc(split_of(run), data, "test")
         for head, targets, y in [("graph", GRAPH_TARGETS, p["y"]),
                                  ("node", NODE_TARGETS, p["y_node"])]:
             c, m = p[head], p["single"][head]
             cdf = mixture_cdf(y, c["mu"], c["sigma"], c["pi"])
             cdf_single = mixture_cdf(y, m["mu"], m["sigma"], m["pi"])
+            tc = nn_tc if head == "graph" else None
             for i, target in enumerate(targets):
                 calib.append({"ensemble": run, "model": "ensemble", "target": target,
                               **calibration(y[:, i], c["mean"][:, i], c["aleatoric"][:, i],
-                                            c["spread"][:, i], cdf[:, i])})
+                                            c["spread"][:, i], cdf[:, i], tc)})
                 calib.append({"ensemble": run, "model": "single", "target": target,
                               **calibration(y[:, i], m["mean"][:, i], m["sd"][:, i], None,
-                                            cdf_single[:, i])})
+                                            cdf_single[:, i], tc)})
         abs_error = np.abs(p["graph"]["mean"] - p["y"])
         light = lights(p["graph"]["spread"], limits)
         for k, name in enumerate(LIGHTS):
@@ -175,14 +179,21 @@ def analyse(data, cache=None):
             "uncertainty_lights.csv": pd.DataFrame(light_rows)}, limits
 
 
+def nearest_tc(split, data, part):
+    """Tanimoto similarity of each molecule of one part to its nearest training molecule."""
+    from rdkit import Chem
+
+    train_idx, val_idx, test_idx = read_split(split)
+    training = TrainingSet(data["smiles"].iloc[train_idx])
+    idx = {"val": val_idx, "test": test_idx}[part]
+    return np.array([training.nearest(Chem.MolFromSmiles(s))[1]
+                     for s in data["smiles"].iloc[idx]])
+
+
 def tc_limit(data):
     """p10 of the nearest-neighbour Tanimoto similarity of the random_42 validation molecules
     to the random_42 training set."""
-    from rdkit import Chem
-
-    train_idx, val_idx, _ = read_split(REFERENCE)
-    training = TrainingSet(data["smiles"].iloc[train_idx])
-    tc = [training.nearest(Chem.MolFromSmiles(s))[1] for s in data["smiles"].iloc[val_idx]]
+    tc = nearest_tc(REFERENCE, data, "val")
     return pd.DataFrame({"split": [REFERENCE], "part": ["validation"], "n": [len(tc)],
                          "percentile": [TC_PERCENTILE],
                          "tc_limit": [np.percentile(tc, TC_PERCENTILE)]})

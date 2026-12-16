@@ -27,6 +27,14 @@ def test_a_normal_sample_is_covered_as_a_normal_distribution():
     assert np.isnan(row["rho_abs_error_epistemic"])
 
 
+def test_the_tc_correlation_is_negative_when_distant_molecules_have_larger_errors():
+    y, mean = np.zeros(4), np.array([1.0, 2.0, 3.0, 4.0])
+    sd, cdf, tc = np.ones(4), np.full(4, 0.5), np.array([0.9, 0.7, 0.5, 0.3])
+    row = uncertainty.calibration(y, mean, sd, None, cdf, tc)
+    assert row["rho_abs_error_tc"] == pytest.approx(-1.0)
+    assert np.isnan(uncertainty.calibration(y, mean, sd, None, cdf)["rho_abs_error_tc"])
+
+
 def test_decile_maes_take_the_lowest_and_highest_tenth_of_the_uncertainty():
     unc = np.arange(1.0, 101.0)
     abs_error = unc * 10
