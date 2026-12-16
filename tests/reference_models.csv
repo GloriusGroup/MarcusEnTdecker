@@ -1,0 +1,16 @@
+model,smiles,E_T,lambda_S_T,lambda_T_S
+model_final.pt,C=CC(=O)OC,55.98075,93.17518,29.69243
+model_final.pt,c1ccc(cc1)/C=C/c1ccccc1,43.94409,65.22729,18.80717
+model_final.pt,O=C(c1ccccc1)c1ccccc1,67.44858,11.15758,14.93849
+model_seed101.pt,C=CC(=O)OC,56.04958,94.4549,28.06294
+model_seed101.pt,c1ccc(cc1)/C=C/c1ccccc1,45.26276,59.14822,17.30891
+model_seed101.pt,O=C(c1ccccc1)c1ccccc1,67.13376,11.84161,15.52324
+model_seed143.pt,C=CC(=O)OC,57.13393,94.65751,27.65973
+model_seed143.pt,c1ccc(cc1)/C=C/c1ccccc1,44.0075,62.75119,18.47813
+model_seed143.pt,O=C(c1ccccc1)c1ccccc1,68.2907,10.88403,15.55108
+model_seed404.pt,C=CC(=O)OC,56.09364,91.17592,26.78428
+model_seed404.pt,c1ccc(cc1)/C=C/c1ccccc1,44.06751,67.82092,19.29163
+model_seed404.pt,O=C(c1ccccc1)c1ccccc1,68.00503,12.32244,15.31895
+model_seed666.pt,C=CC(=O)OC,56.16562,95.1125,29.78558
+model_seed666.pt,c1ccc(cc1)/C=C/c1ccccc1,43.83882,65.56791,18.45189
+model_seed666.pt,O=C(c1ccccc1)c1ccccc1,68.41707,11.59769,15.72122

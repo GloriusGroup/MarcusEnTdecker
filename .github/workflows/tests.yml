@@ -1,7 +1,7 @@
 name: Tests
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
   schedule:
     - cron: "0 5 * * 1"   # weekly, against newly released dependencies
@@ -9,10 +9,6 @@ on:
 
 permissions:
   contents: read
-
-concurrency:
-  group: tests-${{ github.ref }}
-  cancel-in-progress: true
 
 env:
   ENTDECKER_CACHE: ${{ github.workspace }}/weights
@@ -69,12 +65,20 @@ jobs:
           uv pip install pytest
           uv pip check
           uv pip list
-      - uses: actions/cache@v6
+      - name: Cache the model weights (oldest dependencies only)
+        if: matrix.resolution == 'lowest-direct'
+        uses: actions/cache@v6
         with:
           path: weights
           key: weights-1.0.0
           enableCrossOsArchive: true
-      - name: Download the released model weights
+      - name: First prediction downloads the released weights
+        if: matrix.resolution == 'highest'
+        run: |
+          test ! -e weights
+          uv run --no-project entdecker predict "C=CC(=O)OC" 2>&1 | tee first.txt
+          test "$(grep -c 'entdecker: downloading' first.txt)" -eq 5
+      - name: All five models are in place
         run: uv run --no-project entdecker download
       - run: uv run --no-project pytest tests
 
