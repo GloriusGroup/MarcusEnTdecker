@@ -1,0 +1,91 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 5 * * 1"   # weekly, against newly released dependencies
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ENTDECKER_CACHE: ${{ github.workspace }}/weights
+  PYTHONUTF8: "1"
+  UV_TORCH_BACKEND: cpu
+
+jobs:
+  build:
+    name: build
+    if: github.repository == 'niklashoelter/MarcusEnTdecker'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv build
+      - run: uvx twine check --strict dist/*
+      - name: The wheel holds the entdecker package only
+        run: |
+          unzip -Z1 dist/*.whl | tee files.txt
+          ! grep -vE '^entdecker(/|-[0-9.]+\.dist-info/)' files.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: |
+            dist/*.whl
+            pyproject.toml
+            tests/*
+
+  package:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}, ${{ matrix.resolution }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        resolution: [highest, lowest-direct]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          ignore-empty-workdir: true
+      - name: Install the wheel
+        run: |
+          uv venv --python ${{ matrix.python }}
+          uv pip install --only-binary :all: --resolution ${{ matrix.resolution }} -r pyproject.toml
+          uv pip install --no-deps dist/*.whl
+          uv pip install pytest
+          uv pip check
+          uv pip list
+      - uses: actions/cache@v6
+        with:
+          path: weights
+          key: weights-1.0.0
+          enableCrossOsArchive: true
+      - name: Download the released model weights
+        run: uv run --no-project entdecker download
+      - run: uv run --no-project pytest tests
+
+  repository:
+    name: repository, uv.lock
+    if: github.repository == 'niklashoelter/MarcusEnTdecker'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked --group train --group webapp
+      - run: uv run --no-sync pytest

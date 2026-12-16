@@ -1,6 +1,6 @@
 # MarcusEnTdecker
 
-![Python](https://img.shields.io/badge/python-%E2%89%A53.12-blue?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.10%20to%203.14-blue?logo=python&logoColor=white)
 ![Paper](https://img.shields.io/badge/paper-link%20to%20follow-lightgrey)
 [![Zenodo](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.25236682-blue?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25236682)
 [![ioChem-BD](https://img.shields.io/badge/ioChem--BD-DFT%20data-blue)](https://doi.org/10.19061/iochem-bd-6-716)
@@ -31,7 +31,7 @@ photocatalyst.
 
 ## Installation
 
-Requires Python ≥ 3.12. The `entdecker` package is the installable part of this repository:
+Requires Python 3.10 to 3.14. The `entdecker` package is the installable part of this repository:
 
 ```bash
 pip install entdecker
@@ -40,14 +40,14 @@ pip install entdecker
 It downloads the five trained models on first use; `entdecker/README.md` describes the
 package, its Python API and command line.
 
-From a checkout, with [uv](https://docs.astral.sh/uv/):
+From a checkout, with [uv](https://docs.astral.sh/uv/) and Python 3.12:
 
 ```bash
 git clone https://github.com/GloriusGroup/MarcusEnTdecker.git
 cd MarcusEnTdecker
 uv sync                     # the entdecker package, editable; models from ml/results
-uv sync --extra train       # plus training and analysis (ml/)
-uv sync --extra webapp      # plus the web application
+uv sync --group train       # plus training and analysis (ml/)
+uv sync --group webapp      # plus the web application
 ```
 
 ## Usage
@@ -82,7 +82,7 @@ against the 35 photocatalysts of our library. It is hosted at
 https://entdecker.uni-muenster.de. To run it locally:
 
 ```bash
-uv sync --extra webapp
+uv sync --group webapp
 uv run uvicorn webapp.app:app --port 5000           # then open http://127.0.0.1:5000
 ```
 
@@ -104,7 +104,7 @@ After extracting the Zenodo archive, run the commands above from its repository 
 The raw inputs are already in `data/`. In a GitHub checkout without the raw inputs,
 `reproduce.py` skips extraction and rebuilds the remaining stages from the supplied tables.
 
-Tests: `uv run --extra webapp --extra train --group dev pytest`.
+Tests: `uv run --group webapp --group train --group dev pytest`.
 
 ## Publication
 

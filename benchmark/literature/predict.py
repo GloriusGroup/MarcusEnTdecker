@@ -1,7 +1,7 @@
 """
 Our predictions for the compounds of the literature cases.
 
-    uv run --extra ml python benchmark/literature/predict.py
+    uv run --group ml python benchmark/literature/predict.py
 
 Reads the tables in data/literature_benchmark/ (CASES) and predicts E_T, lambda_S0_T1 and
 lambda_T1_S0 for every structure the model can encode (Ir and Ru complexes are skipped):

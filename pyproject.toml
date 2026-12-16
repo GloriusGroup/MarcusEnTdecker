@@ -9,7 +9,7 @@ description = "Triplet energies, reorganization energies and Marcus barriers of 
 readme = "entdecker/README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.12"
+requires-python = ">=3.10,<3.15"
 authors = [
     { name = "Niklas Hölter", email = "niklas.hoelter@uni-muenster.de" },
     { name = "Leon Schlosser", email = "leon.schlosser@uni-muenster.de" },
@@ -28,11 +28,16 @@ keywords = [
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
-    "Operating System :: OS Independent",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Chemistry",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Typing :: Typed",
@@ -43,17 +48,29 @@ dependencies = [
     "rdkit>=2024.3",
     "scikit-learn>=1.6",
     "joblib>=1.3",
-    "torch>=2.2",
-    "torch-geometric>=2.5",
+    "torch>=2.4.1",  # first release that works with numpy 2 on Windows
+    "torch-geometric>=2.5; python_version < '3.14'",
+    "torch-geometric>=2.7; python_version >= '3.14'",
     "openpyxl>=3.1",
 ]
 
-[project.optional-dependencies]
-# Training and analysis under ml/ (repository checkout only).
+[project.urls]
+Homepage = "https://github.com/GloriusGroup/MarcusEnTdecker"
+Source = "https://github.com/GloriusGroup/MarcusEnTdecker"
+Issues = "https://github.com/GloriusGroup/MarcusEnTdecker/issues"
+"Web app" = "https://entdecker.uni-muenster.de"
+Archive = "https://doi.org/10.5281/zenodo.25236682"
+
+[project.scripts]
+entdecker = "entdecker.cli:main"
+ent-ml = "entdecker.cli:main"
+
+# Repository checkout only, not part of the published package: uv sync --group <name>.
+[dependency-groups]
+# Training and analysis under ml/.
 train = ["scipy>=1.11", "matplotlib>=3.8", "optuna>=4.0"]
-# Former name of the training extra, used by the scripts under data/.
-ml = ["entdecker[train]"]
-# The EnTdecker web application under webapp/ (repository checkout only).
+ml = [{ include-group = "train" }]
+# The EnTdecker web application under webapp/.
 webapp = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
@@ -63,22 +80,11 @@ webapp = [
     "matplotlib>=3.8",
     "scipy>=1.11",
 ]
-
-[project.urls]
-Homepage = "https://github.com/GloriusGroup/MarcusEnTdecker"
-Source = "https://github.com/GloriusGroup/MarcusEnTdecker"
-Issues = "https://github.com/GloriusGroup/MarcusEnTdecker/issues"
-"Web app" = "https://entdecker.uni-muenster.de"
-Archive = "https://doi.org/10.5281/zenodo.25236682"
-# PLACEHOLDER: replace with the paper DOI
-Paper = "https://doi.org/10.0000/placeholder"
-
-[project.scripts]
-entdecker = "entdecker.cli:main"
-ent-ml = "entdecker.cli:main"
-
-[dependency-groups]
 dev = ["pytest>=8", "httpx>=0.27", "build>=1.2", "twine>=5"]
+
+[tool.uv]
+# uv.lock covers the checkout (Python 3.12 and later), the package supports 3.10 to 3.14.
+environments = ["python_version >= '3.12'"]
 
 [tool.setuptools]
 # Editable installs put the repository root on sys.path, so ml/ and webapp/ import as well.

@@ -27,7 +27,7 @@ Writes  ml/results/uncertainty_calibration.csv   per ensemble, model (ensemble, 
                                                  ensemble's predictions, spread and light, the
                                                  warnings, nn_tc and the nearest training SMILES
 
-    uv run --extra ml python -m ml.analysis.uncertainty [--external CSV] [--cache DIR]
+    uv run --group ml python -m ml.analysis.uncertainty [--external CSV] [--cache DIR]
 
 CPU inference of every member on the test set of its split; --cache keeps its outputs as npz.
 Aleatoric SD: root mean square of the members' mixture SDs. Epistemic SD (spread): population

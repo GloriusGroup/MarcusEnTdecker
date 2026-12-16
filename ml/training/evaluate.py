@@ -7,7 +7,7 @@ Writes  ml/results/metrics.csv                  MAE, RMSE, R², Spearman ρ per 
         ml/results/metrics_seed_ensembles.csv   mean and population SD over the seeds of a run:
                                                 <run> (seed 42) and <run>_seed<seed>
 
-    uv run --extra ml python -m ml.training.evaluate
+    uv run --group ml python -m ml.training.evaluate
 
 Spin population: pooled over all test atoms, no ρ. Rounding: kcal/mol 2 decimals, unitless 3.
 """

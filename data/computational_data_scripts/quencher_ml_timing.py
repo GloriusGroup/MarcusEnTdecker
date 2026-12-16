@@ -5,8 +5,8 @@ Reads   ../compound_identification.xlsx                (ids, SMILES)
         ../../ml/data/model_final.pt                   (the trained checkpoint)
 Writes  ../computational_data_processed/quencher_timings_ml.csv
 
-    uv sync --extra ml
-    uv run --extra ml python data/computational_data_scripts/quencher_ml_timing.py
+    uv sync --group ml
+    uv run --group ml python data/computational_data_scripts/quencher_ml_timing.py
 
 CPU. Wall time `time.perf_counter`, CPU time `time.process_time` (all threads; ticks of
 15.625 ms on Windows). Output starts with `# key: value` lines (machine, versions); read with
@@ -119,8 +119,8 @@ def main():
             from ml.prediction import predict
     except ImportError as exc:
         sys.exit(f"{exc}\n\nthis script needs the `ml` package and its environment:\n"
-                 f"    uv sync --extra ml\n"
-                 f"    uv run --extra ml python "
+                 f"    uv sync --group ml\n"
+                 f"    uv run --group ml python "
                  f"{Path(__file__).resolve().relative_to(ROOT).as_posix()}")
     import_wall, import_cpu = time.perf_counter() - wall0, time.process_time() - cpu0
 

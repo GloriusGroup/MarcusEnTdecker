@@ -60,13 +60,13 @@ tests/              a smoke test, the library against data/ and the benchmark, a
                     dependency direction
 ```
 
-Not part of the `entdecker` wheel. The `webapp` extra of the root `pyproject.toml` adds
+Not part of the `entdecker` wheel. The `webapp` group of the root `pyproject.toml` adds
 its dependencies.
 
 ## Running it locally
 
 ```
-uv sync --extra webapp
+uv sync --group webapp
 uv run uvicorn webapp.app:app --reload --port 5000
 ```
 

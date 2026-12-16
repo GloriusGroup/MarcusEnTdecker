@@ -10,11 +10,11 @@ Writes  ml/results/<split>/model.pt                     the checkpoint with the 
         ml/results/<split>/test_predictions_node.csv    as test_predictions.py writes them
         ml/results/full/model.pt                        with `full`: trained on all data
 
-    uv run --extra ml python -m ml.training.train random_42 [random_101 ...] [--device cuda:0]
-    uv run --extra ml python -m ml.training.train full [--device cuda:0]
-    uv run --extra ml python -m ml.training.train oos_vinyl --tuned-on oos_vinyl_imine_alkyne \
+    uv run --group ml python -m ml.training.train random_42 [random_101 ...] [--device cuda:0]
+    uv run --group ml python -m ml.training.train full [--device cuda:0]
+    uv run --group ml python -m ml.training.train oos_vinyl --tuned-on oos_vinyl_imine_alkyne \
         [--seed 101]
-    uv run --extra ml python -m ml.training.train full --seed 101
+    uv run --group ml python -m ml.training.train full --seed 101
 
 --tuned-on <split>: the best trial of optuna_results_<split>.csv instead of hyperparameters.py.
 --seed <int>: instead of the split's own seed. The run folder is then

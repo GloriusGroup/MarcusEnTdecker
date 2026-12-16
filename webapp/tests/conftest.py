@@ -28,7 +28,7 @@ def stub():
 def client(stub):
     """The app with `entdecker.ensemble` stubbed in `sys.modules`; no `with` block, so the
     lifespan (model pre-warm) does not run."""
-    pytest.importorskip("fastapi", reason="needs the webapp extra: uv sync --extra webapp")
+    pytest.importorskip("fastapi", reason="needs the webapp group: uv sync --group webapp")
     pytest.importorskip("httpx", reason="fastapi.testclient is built on httpx")
     from fastapi.testclient import TestClient
 

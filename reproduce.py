@@ -13,10 +13,10 @@ Regenerate the data and the benchmark, in dependency order.
 A stage whose input is missing is skipped.
 
 Run by hand (not stages):
-    uv run --extra ml python data/computational_data_scripts/quencher_ml.py
-    uv run --extra ml python data/computational_data_scripts/quencher_ml_timing.py
+    uv run --group ml python data/computational_data_scripts/quencher_ml.py
+    uv run --group ml python data/computational_data_scripts/quencher_ml_timing.py
     photocatalyst_curate.py <job tree>
-    benchmark/literature/: predict.py, then the comparison scripts (ml extra)
+    benchmark/literature/: predict.py, then the comparison scripts (ml group)
     model training and analysis: ml/README.md
 """
 

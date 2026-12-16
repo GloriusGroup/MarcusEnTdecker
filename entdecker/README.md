@@ -20,7 +20,7 @@ Source, training code and paper data: [GloriusGroup/MarcusEnTdecker](https://git
 pip install entdecker
 ```
 
-Python ≥ 3.12. PyTorch is installed from PyPI. For a CPU-only build (smaller download
+Python 3.10 to 3.14 on Linux, Windows and macOS (Apple silicon). PyTorch is installed from PyPI. For a CPU-only build (smaller download
 on Linux), install it first:
 
 ```bash
@@ -155,7 +155,7 @@ If you use this package, please cite:
 
 Hölter, N.; Schlosser, L.; Hümpel, C.; Spierling, L.; Glorius, F. A Hybrid Machine Learning
 and Marcus Theory Approach for Rationalizing and Predicting Triplet Energy Transfer.
-*Manuscript in preparation* (DOI to follow).
+*Manuscript submitted* (DOI to follow).
 
 Code, models and data: [doi:10.5281/zenodo.25236682](https://doi.org/10.5281/zenodo.25236682).
 

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("fastapi", reason="needs the webapp extra: uv sync --extra webapp")
+pytest.importorskip("fastapi", reason="needs the webapp group: uv sync --group webapp")
 pytest.importorskip("httpx", reason="fastapi.testclient is built on httpx")
 
 ROOT = Path(__file__).resolve().parents[2]

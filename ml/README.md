@@ -46,7 +46,7 @@ tests/              the package's test suite
 ## Installing
 
 ```
-uv sync --extra train
+uv sync --group train
 ```
 
 ## Inputs
@@ -164,13 +164,13 @@ random splits, four out-of-sample family splits and a cluster split, with the sa
 `model_final.pt` is trained on all data.
 
 ```
-uv run --extra ml python -m ml.training.splits
-uv run --extra ml python -m ml.training.train random_42 random_101 random_143 random_404 random_666 --device cuda:0
-uv run --extra ml python -m ml.training.train oos_styryl --device cuda:0
-uv run --extra ml python -m ml.training.train full --device cuda:0
-uv run --extra ml python -m ml.training.evaluate
-uv run --extra ml python -m ml.analysis.split_similarity
-uv run --extra ml python -m ml.analysis.uncertainty \
+uv run --group ml python -m ml.training.splits
+uv run --group ml python -m ml.training.train random_42 random_101 random_143 random_404 random_666 --device cuda:0
+uv run --group ml python -m ml.training.train oos_styryl --device cuda:0
+uv run --group ml python -m ml.training.train full --device cuda:0
+uv run --group ml python -m ml.training.evaluate
+uv run --group ml python -m ml.analysis.split_similarity
+uv run --group ml python -m ml.analysis.uncertainty \
     --external benchmark/further_analysis/results/training_overlap/molecules.csv
 cp ml/results/full/model.pt ml/data/model_final.pt
 cp ml/results/uncertainty_thresholds.csv ml/results/uncertainty_tc_limit.csv entdecker/data/
@@ -183,8 +183,8 @@ Family and cluster splits are trained with hyperparameters searched on that spli
 (`--tuned-on`), each split model also with seeds 101, 143, 404 and 666 (`--seed`):
 
 ```
-uv run --extra ml python -m ml.training.hyperparameter_optimization oos_vinyl_imine_alkyne
-uv run --extra ml python -m ml.training.train oos_vinyl_imine_alkyne --tuned-on oos_vinyl_imine_alkyne --seed 101
+uv run --group ml python -m ml.training.hyperparameter_optimization oos_vinyl_imine_alkyne
+uv run --group ml python -m ml.training.train oos_vinyl_imine_alkyne --tuned-on oos_vinyl_imine_alkyne --seed 101
 ```
 
 `train.py` writes `ml/results/<split>/model.pt` (lowest validation loss) and its test

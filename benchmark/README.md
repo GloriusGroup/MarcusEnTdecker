@@ -8,8 +8,8 @@ uv run reproduce.py benchmark               classification and cost
 uv run reproduce.py further_analysis        every script in further_analysis/
 uv run benchmark/classification.py          quenches or not
 uv run benchmark/cost.py                    CPU time per quencher
-uv run --extra ml python benchmark/literature/predict.py      literature predictions
-uv run --extra ml python benchmark/literature/<script>.py     one literature comparison
+uv run --group ml python benchmark/literature/predict.py      literature predictions
+uv run --group ml python benchmark/literature/<script>.py     one literature comparison
 ```
 
 Inputs: `../data/exp_dataset_ent.csv` (including the molecular radii `pc_radius_dft`,
@@ -176,11 +176,11 @@ Each script writes to `further_analysis/results/<script>/`. Besides the dataset,
 reorganization energies for every structure the model can encode and writes
 `results/literature/predictions_<case>.csv`; the
 comparison scripts read those files and never call the model. Not a stage of
-`reproduce.py`; run with the `ml` extra:
+`reproduce.py`; run with the `ml` group:
 
 ```
-uv run --extra ml python benchmark/literature/predict.py
-uv run --extra ml python benchmark/literature/ma_tolerance.py
+uv run --group ml python benchmark/literature/predict.py
+uv run --group ml python benchmark/literature/ma_tolerance.py
 ```
 
 | script | study |

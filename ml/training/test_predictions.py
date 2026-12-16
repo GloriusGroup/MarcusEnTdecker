@@ -8,7 +8,7 @@ Writes  ml/results/<split>/test_predictions_graph.csv   one row per test molecul
         ml/results/<split>/test_predictions_node.csv    one row per atom of a test molecule:
                                                          idx, atom, spin_population_*
 
-    uv run --extra ml python -m ml.training.test_predictions random_42 random_101 ...
+    uv run --group ml python -m ml.training.test_predictions random_42 random_101 ...
 
 A seeded or retuned run (train.py --seed/--tuned-on) keeps its checkpoint and predictions in its
 own run folder; the predictions are for the test set of the underlying split.

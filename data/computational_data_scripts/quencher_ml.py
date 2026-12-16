@@ -7,12 +7,12 @@ Reads   ../compound_identification.xlsx                (ids, names, SMILES)
                                                        (DFT E_T, for the printed comparison)
 Writes  ../computational_data_processed/quencher_properties_ml.xlsx
 
-    uv sync --extra ml
-    uv run --extra ml python data/computational_data_scripts/quencher_ml.py
+    uv sync --group ml
+    uv run --group ml python data/computational_data_scripts/quencher_ml.py
 
 One row per quencher, headers as in `quencher_properties_calc.xlsx`; each value with the
 network's uncertainty, both rounded to 2 decimals in kcal/mol. Model field names:
-lambda_S0_T1 = `lamda_S_T`, lambda_T1_S0 = `lamda_T_S`. Needs the `ml` extra; not a stage of
+lambda_S0_T1 = `lamda_S_T`, lambda_T1_S0 = `lamda_T_S`. Needs the `ml` group; not a stage of
 `uv run reproduce.py data`.
 """
 
@@ -63,8 +63,8 @@ def predict_all(smiles):
         from ml.prediction import predict
     except ImportError as exc:
         sys.exit(f"{exc}\n\nthis script needs the `ml` package and its environment:\n"
-                 f"    uv sync --extra ml\n"
-                 f"    uv run --extra ml python "
+                 f"    uv sync --group ml\n"
+                 f"    uv run --group ml python "
                  f"{Path(__file__).resolve().relative_to(ROOT).as_posix()}")
     if not CHECKPOINT.exists():
         sys.exit(f"missing checkpoint: {CHECKPOINT}")
@@ -122,7 +122,7 @@ def quenchers():
         One row per quencher, predicted from the SMILES alone by the graph mixture density
         network in ml/data/model_final.pt. The same three quantities from DFT are in
         quencher_properties_calc.xlsx under the same headers.
-        Written by computational_data_scripts/quencher_ml.py, which needs the ml extra and
+        Written by computational_data_scripts/quencher_ml.py, which needs the ml group and
         is not a stage of reproduce.py.
         Read with pandas as: pd.read_excel(path, header=1), then drop the 'Unnamed' columns.
     """

@@ -1,13 +1,13 @@
 """Smoke test of webapp.app with the model stubbed out (no forward pass).
 
-Needs the `webapp` extra (fastapi) and the dev group (httpx); skips otherwise.
+Needs the `webapp` group (fastapi) and the dev group (httpx); skips otherwise.
 """
 
 from __future__ import annotations
 
 import pytest
 
-pytest.importorskip("fastapi", reason="needs the webapp extra: uv sync --extra webapp")
+pytest.importorskip("fastapi", reason="needs the webapp group: uv sync --group webapp")
 pytest.importorskip("httpx", reason="fastapi.testclient is built on httpx")
 
 # `client` and `stub` fixtures: conftest.py.

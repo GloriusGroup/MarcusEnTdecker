@@ -68,8 +68,8 @@ data/
 `uv run reproduce.py data` runs all of this in order, plus `quencher_timings.py`,
 `quencher_geometry.py`. Run separately:
 
-- `quencher_ml.py` (model environment, workbook in git): `uv run --extra ml python data/computational_data_scripts/quencher_ml.py`.
-- `quencher_ml_timing.py` (inference time on the local machine, table in git): `uv run --extra ml python data/computational_data_scripts/quencher_ml_timing.py`.
+- `quencher_ml.py` (model environment, workbook in git): `uv run --group ml python data/computational_data_scripts/quencher_ml.py`.
+- `quencher_ml_timing.py` (inference time on the local machine, table in git): `uv run --group ml python data/computational_data_scripts/quencher_ml_timing.py`.
 - `photocatalyst_curate.py` builds the deposited photocatalyst folders from a job tree.
 
 ## Photocatalyst ids

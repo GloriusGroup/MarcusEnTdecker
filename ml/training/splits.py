@@ -6,8 +6,8 @@ Writes  ml/data/splits/random_<seed>.csv   80:10:10 random split, one per seed
         ml/data/splits/oos_<family>.csv    out-of-sample split, one molecule family as test set
         ml/data/splits/cluster_butina.csv  cluster split, whole Butina clusters as val and test set
 
-    uv sync --extra ml
-    uv run --extra ml python -m ml.training.splits
+    uv sync --group ml
+    uv run --group ml python -m ml.training.splits
 
 Split file: one row per molecule in dataset order, columns `idx`, `split` (train/val/test).
 

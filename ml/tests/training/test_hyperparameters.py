@@ -15,6 +15,14 @@ ARCHITECTURE_KEYS = ("node_hidden_dim", "encoder_layers", "encoder_dropout", "nu
                      "walk_length", "pe_dim", "n_components", "mdn_hidden_dims", "mdn_dropout")
 
 
+def _checkpoint(split):
+    """model.pt of a split; not in git, part of the Zenodo archive."""
+    path = run_dir(split) / "model.pt"
+    if not path.exists():
+        pytest.skip(f"{split}/model.pt is in the Zenodo archive")
+    return path
+
+
 def _trial(number):
     with open(OPTUNA, newline="", encoding="utf-8") as f:
         row = next(r for r in csv.DictReader(f) if r["number"] == str(number))
@@ -44,11 +52,11 @@ def test_the_hyperparameters_are_the_best_optuna_trial_exactly():
 
 @pytest.mark.parametrize("split", [f"random_{s}" for s in RANDOM_SEEDS] + ["oos_styryl", "full"])
 def test_the_committed_checkpoints_were_trained_with_them(split):
-    checkpoint = torch.load(run_dir(split) / "model.pt", map_location="cpu", weights_only=False)
+    checkpoint = torch.load(_checkpoint(split), map_location="cpu", weights_only=False)
     assert checkpoint["hyperparameters"] == NAME and checkpoint["split"] == split
     for key in ARCHITECTURE_KEYS:
         assert checkpoint["model_config"][key] == HYPERPARAMETERS[key], key
 
 
 def test_the_deployed_model_is_the_full_data_model():
-    assert MODEL_FINAL.read_bytes() == (run_dir("full") / "model.pt").read_bytes()
+    assert MODEL_FINAL.read_bytes() == _checkpoint("full").read_bytes()

@@ -5,8 +5,8 @@ Reads   ml/data/training_dataset_full.csv, ml/data/splits/<split>.csv   (default
 Writes  ml/results/hyperparameter_optimization/optuna_results.csv   one row per trial, random_42
         ml/results/hyperparameter_optimization/optuna_results_<split>.csv   any other split
 
-    uv sync --extra ml
-    uv run --extra ml python -m ml.training.hyperparameter_optimization [<split>]
+    uv sync --group ml
+    uv run --group ml python -m ml.training.hyperparameter_optimization [<split>]
 
 Objective: lowest validation loss of a trial; median pruner. Running it on random_42 overwrites
 optuna_results.csv, whose trial 55 hyperparameters.py holds.
