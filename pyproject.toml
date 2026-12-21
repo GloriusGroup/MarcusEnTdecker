@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "entdecker"
-version = "1.0.0"
+version = "1.0.1"
 description = "Triplet energies, reorganization energies and Marcus barriers of triplet energy transfer from SMILES"
 readme = "entdecker/README.md"
 license = "MIT"
@@ -43,15 +43,16 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "numpy>=2.0",
-    "pandas>=2.2",
-    "rdkit>=2024.3",
-    "scikit-learn>=1.6",
-    "joblib>=1.3",
-    "torch>=2.4.1",  # first release that works with numpy 2 on Windows
-    "torch-geometric>=2.5; python_version < '3.14'",
-    "torch-geometric>=2.7; python_version >= '3.14'",
-    "openpyxl>=3.1",
+    "numpy>=2.0,<3",
+    "pandas>=2.2,<4",
+    "rdkit>=2024.3,<2027",
+    "scikit-learn>=1.6,<1.11",
+    "joblib>=1.3,<2",
+    # 2.4.1: numpy 2 on Windows. 2.16 removes torch.jit.script, which torch-geometric 2.8 calls.
+    "torch>=2.4.1,<2.16",
+    "torch-geometric>=2.5,<2.9; python_version < '3.14'",
+    "torch-geometric>=2.7,<2.9; python_version >= '3.14'",
+    "openpyxl>=3.1,<4",
 ]
 
 [project.urls]

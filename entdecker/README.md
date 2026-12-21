@@ -24,7 +24,7 @@ Python 3.10 to 3.14 on Linux, Windows and macOS (Apple silicon). PyTorch is inst
 on Linux), install it first:
 
 ```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install "torch<2.16" --index-url https://download.pytorch.org/whl/cpu
 pip install entdecker
 ```
 

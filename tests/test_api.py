@@ -23,7 +23,7 @@ def test_importing_the_package_does_not_import_torch():
 def test_the_version_is_the_distribution_version():
     from importlib.metadata import version
 
-    assert entdecker.__version__ == version("entdecker") == "1.0.0"
+    assert entdecker.__version__ == version("entdecker") == "1.0.1"
 
 
 def test_predict_gives_the_ensemble_values_under_the_public_names():
