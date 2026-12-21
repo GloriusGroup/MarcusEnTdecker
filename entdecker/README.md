@@ -24,7 +24,7 @@ Python 3.10 to 3.14 on Linux, Windows and macOS (Apple silicon). PyTorch is inst
 on Linux), install it first:
 
 ```bash
-pip install "torch<2.16" --index-url https://download.pytorch.org/whl/cpu
+pip install "torch<=2.15.0" --index-url https://download.pytorch.org/whl/cpu
 pip install entdecker
 ```
 
@@ -122,7 +122,7 @@ entdecker info
 ```
 
 `--single` uses `model_final.pt` alone instead of the ensemble. `--format table|csv|json`.
-`rate` reads your own photocatalyst table (.csv or .xlsx) with the columns `new_id`,
+`rate` reads your own photocatalyst table (.csv, or .xlsx with the headers in row 2) with the columns `new_id`,
 `E_T / kcal mol-1`, `lambda_S0_T1 / kcal mol-1`, `lambda_T1_S0 / kcal mol-1` and optionally
 `tau0 / ns`.
 `ent-ml` is an alias of `entdecker`.
