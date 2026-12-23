@@ -85,3 +85,15 @@ def test_an_invalid_smiles_is_reported(url):
     result = asyncio.run(run())
     assert result.is_error
     assert "not a valid SMILES" in result.content[0].text
+
+
+def test_more_than_50_smiles_are_refused(url):
+    from mcp import Client
+
+    async def run():
+        async with Client(url) as client:
+            return await client.call_tool("predict_triplet_properties", {"smiles": ["C"] * 51})
+
+    result = asyncio.run(run())
+    assert result.is_error
+    assert "at most 50 SMILES" in result.content[0].text

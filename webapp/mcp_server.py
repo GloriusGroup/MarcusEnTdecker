@@ -9,6 +9,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 import entdecker
 
 mcp = MCPServer("EnTdecker")
+MAX_SMILES = 50
 
 
 def _rows(call) -> list[dict]:
@@ -24,7 +25,10 @@ def _rows(call) -> list[dict]:
 def predict_triplet_properties(smiles: list[str]) -> list[dict]:
     """Triplet energy E_T and reorganization energies lambda_S_T (S0 surface) and
     lambda_T_S (T1 surface) in kcal/mol, per SMILES, from the ensemble of five models:
-    mean, uncertainties, reliability flag (green, yellow, red) and warnings."""
+    mean, uncertainties, reliability flag (green, yellow, red) and warnings.
+    At most 50 SMILES per call."""
+    if len(smiles) > MAX_SMILES:
+        raise ToolError(f"at most {MAX_SMILES} SMILES per call, got {len(smiles)}")
     return _rows(lambda: entdecker.predict(smiles))
 
 
@@ -36,13 +40,9 @@ def screen_photocatalysts(quencher: str) -> list[dict]:
     return _rows(lambda: entdecker.screen(quencher).sort_values("dG_barrier_kcal"))
 
 
-_HOSTS = ["entdecker.uni-muenster.de", "127.0.0.1:*", "localhost:*"]
+# Host and origin checks: left to the deployment (ingress).
 routes = mcp.streamable_http_app(
     stateless_http=True,
     json_response=True,
-    transport_security=TransportSecuritySettings(
-        allowed_hosts=_HOSTS,
-        allowed_origins=["https://entdecker.uni-muenster.de", "http://127.0.0.1:*",
-                         "http://localhost:*"],
-    ),
+    transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
 ).routes

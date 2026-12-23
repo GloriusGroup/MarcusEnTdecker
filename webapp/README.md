@@ -76,7 +76,7 @@ Without a browser: the `entdecker` Python API or the `entdecker` command.
 ## MCP server
 
 `mcp_server.py` serves two tools at `/mcp` (streamable HTTP, stateless):
-`predict_triplet_properties` (SMILES list) and `screen_photocatalysts` (one quencher SMILES,
+`predict_triplet_properties` (at most 50 SMILES) and `screen_photocatalysts` (one quencher SMILES,
 all library photocatalysts ranked by barrier). Connector URL: `https://entdecker.uni-muenster.de/mcp`.
 
 The deployment (container image and cluster manifests) is not part of this repository.
