@@ -81,6 +81,7 @@ webapp = [
     "pillow>=10.0",
     "matplotlib>=3.8",
     "scipy>=1.11",
+    "mcp>=2.4.1",
 ]
 dev = ["pytest>=8", "httpx>=0.27", "build>=1.2", "twine>=5"]
 

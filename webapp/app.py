@@ -19,6 +19,7 @@ from webapp.plots.plot_modes import plot_mode_distribution_single
 from webapp.photocatalysts import photocatalysts, structure_image
 from entdecker.energy import marcus_ent
 from webapp.plots import marcus_plot
+from webapp import mcp_server
 import matplotlib.pyplot as plt
 
 @asynccontextmanager
@@ -32,9 +33,11 @@ async def lifespan(app: FastAPI):
         print("Ensemble cached successfully!")
     except Exception as e:
         print(f"Could not pre-warm model: {e}")
-    yield
+    async with mcp_server.mcp.session_manager.run():
+        yield
 
 app = FastAPI(title="EnTdecker", lifespan=lifespan)
+app.router.routes.extend(mcp_server.routes)
 
 # Mount static files (like ketcher)
 static_dir = Path(__file__).parent / "static"

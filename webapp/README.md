@@ -49,6 +49,7 @@ This directory is the `webapp` package. It imports `entdecker` (`entdecker.ensem
 
 ```
 app.py              the FastAPI application, served as `webapp.app:app`
+mcp_server.py       the MCP server, mounted at /mcp
 photocatalysts.py   the photocatalyst library (entdecker.library) with structure drawings
 smiles_utils.py     SMILES validation and canonicalization
 plots/              Marcus, mode-distribution and spin-population figures
@@ -71,5 +72,11 @@ uv run uvicorn webapp.app:app --reload --port 5000
 ```
 
 Without a browser: the `entdecker` Python API or the `entdecker` command.
+
+## MCP server
+
+`mcp_server.py` serves two tools at `/mcp` (streamable HTTP, stateless):
+`predict_triplet_properties` (SMILES list) and `screen_photocatalysts` (one quencher SMILES,
+all library photocatalysts ranked by barrier). Connector URL: `https://entdecker.uni-muenster.de/mcp`.
 
 The deployment (container image and cluster manifests) is not part of this repository.
